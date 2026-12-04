@@ -1,0 +1,197 @@
+const guide = document.querySelector("#guide");
+const column = document.querySelector("#column");
+const shell = document.querySelector(".shell");
+const studioLoading = document.querySelector(".studio-loading");
+const departments = document.querySelector(".departments");
+const cards = [...departments.children];
+const homeCard = cards[0];
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let primary = homeCard;
+let selected = null;
+let lastDepartment = null;
+let introTimeout;
+let pendingStudioLoading = false;
+let studioLoadingTimeout;
+
+function finishIntro() {
+  window.clearTimeout(introTimeout);
+  document.documentElement.classList.remove("intro-pending", "intro-running");
+}
+
+async function playIntro() {
+  const root = document.documentElement;
+  if (!root.classList.contains("intro-pending")) return;
+  if (reduceMotion.matches) {
+    finishIntro();
+    return;
+  }
+
+  introTimeout = window.setTimeout(finishIntro, 3000);
+  const covers = [...document.querySelectorAll(".site-backdrop img")];
+
+  try {
+    await Promise.all(covers.map((cover) => cover.decode()));
+  } catch {
+    finishIntro();
+    return;
+  }
+
+  if (root.classList.replace("intro-pending", "intro-running")) {
+    window.clearTimeout(introTimeout);
+    introTimeout = window.setTimeout(finishIntro, 3500);
+  }
+}
+
+function hideStudioLoading() {
+  window.clearTimeout(studioLoadingTimeout);
+  studioLoading.hidden = true;
+  studioLoading.classList.remove("is-leaving");
+  shell.inert = false;
+}
+
+function playStudioLoading(title) {
+  studioLoading.hidden = false;
+  shell.inert = true;
+  studioLoading.focus({ preventScroll: true });
+
+  function revealColumn() {
+    hideStudioLoading();
+    title.focus();
+  }
+
+  studioLoadingTimeout = window.setTimeout(() => {
+    if (reduceMotion.matches) {
+      revealColumn();
+    } else {
+      studioLoading.classList.add("is-leaving");
+      studioLoadingTimeout = window.setTimeout(revealColumn, 240);
+    }
+  }, 1100);
+}
+
+function selectDepartment(card) {
+  const focus = document.activeElement;
+  const before = new Map(cards.map((item) => [item, item.getBoundingClientRect()]));
+  for (const item of cards) {
+    item.getAnimations().forEach((animation) => animation.cancel());
+  }
+  homeCard.classList.remove("show-tools");
+
+  const nextPrimary = card ?? homeCard;
+  if (nextPrimary !== primary) {
+    const following = nextPrimary.nextElementSibling;
+    departments.prepend(nextPrimary);
+    departments.insertBefore(primary, following);
+    primary.classList.remove("is-primary");
+    nextPrimary.classList.add("is-primary");
+    primary = nextPrimary;
+  }
+
+  for (const item of cards) {
+    item.classList.toggle("is-selected", item === card);
+    item.querySelector(".card-enter").hidden = item !== card;
+  }
+  selected = card;
+  if (cards.includes(focus)) focus.focus({ preventScroll: true });
+  const destination = card?.getBoundingClientRect();
+  let selectionMotion;
+
+  if (!reduceMotion.matches) {
+    for (const item of cards) {
+      const start = before.get(item);
+      const end = item.getBoundingClientRect();
+      if (!start.width || !end.width) continue;
+
+      const moves = start.left !== end.left || start.top !== end.top ||
+        start.width !== end.width || start.height !== end.height;
+      if (!moves && item !== card) continue;
+
+      const motion = moves
+        ? item.animate([
+          { transform: `translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${start.width / end.width}, ${start.height / end.height})` },
+          { transform: "none" }
+        ], { duration: 490, easing: "cubic-bezier(.22,.74,.25,1)" })
+        : item.animate([
+          { scale: 1, transformOrigin: "center" },
+          { scale: 1.035, transformOrigin: "center", offset: .55 },
+          { scale: 1, transformOrigin: "center" }
+        ], { duration: 260, easing: "ease-in-out" });
+      if (item === card) selectionMotion = motion;
+    }
+  }
+
+  if (card === homeCard) {
+    if (selectionMotion) {
+      selectionMotion.finished.then(() => {
+        if (selected === homeCard) homeCard.classList.add("show-tools");
+      }, () => {
+        // Choosing another department cancels the current move and icon sequence.
+      });
+    } else {
+      homeCard.classList.add("show-tools");
+    }
+  }
+
+  if (destination && (destination.top < 10 || destination.bottom > window.innerHeight - 10)) {
+    window.scrollBy({
+      top: (destination.top + destination.bottom - window.innerHeight) / 2,
+      behavior: reduceMotion.matches ? "instant" : "smooth"
+    });
+  }
+}
+
+for (const card of cards) {
+  card.addEventListener("click", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (selected === card) {
+      lastDepartment = card;
+      pendingStudioLoading = card === homeCard;
+      return;
+    }
+
+    event.preventDefault();
+    selectDepartment(card);
+  });
+}
+
+function showRoute(moveFocus) {
+  const route = location.hash === "#manga" ? "#studio" : location.hash;
+  const department = cards.find((card) => card.hash === route);
+  const useStudioLoading = pendingStudioLoading && department === homeCard;
+  pendingStudioLoading = false;
+  if (!studioLoading.hidden) hideStudioLoading();
+
+  guide.hidden = Boolean(department);
+  column.hidden = !department;
+
+  if (department) {
+    finishIntro();
+    const title = document.querySelector("#column-title");
+    title.textContent = department.dataset.name;
+    document.querySelector("#column-focus").textContent = department.dataset.focus;
+    column.style.setProperty("--column-color", getComputedStyle(department).getPropertyValue("--accent"));
+    document.title = department.dataset.name + " · 漫研社";
+    if (useStudioLoading) playStudioLoading(title);
+    else if (moveFocus) title.focus();
+    return;
+  }
+
+  document.title = "选择部门 · 漫研社";
+  if (moveFocus) lastDepartment?.focus({ preventScroll: true });
+}
+
+document.querySelector(".interaction-hint").addEventListener("animationend", (event) => {
+  if (event.animationName === "guide-enter") finishIntro();
+});
+shell.addEventListener("pointerdown", finishIntro, { capture: true, once: true });
+document.addEventListener("keydown", finishIntro, { capture: true, once: true });
+reduceMotion.addEventListener("change", (event) => {
+  if (event.matches) finishIntro();
+});
+document.querySelector(".brand").addEventListener("click", () => selectDepartment(null));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && selected && !guide.hidden) selectDepartment(null);
+});
+window.addEventListener("hashchange", () => showRoute(true));
+showRoute(false);
+playIntro();
