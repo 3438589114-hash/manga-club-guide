@@ -3,17 +3,21 @@ const column = document.querySelector("#column");
 const studioColumn = document.querySelector("#studio-column");
 const constructionView = document.querySelector("#construction-view");
 const constructionDepartment = document.querySelector("#construction-department");
+const constructionImage = constructionView.querySelector("img");
 const shell = document.querySelector(".shell");
+const backdrop = document.querySelector(".site-backdrop");
 const studioLoading = document.querySelector(".studio-loading");
 const departments = document.querySelector(".departments");
 const cards = [...departments.children];
 const homeCard = cards[0];
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const routeWipeDuration = 660;
 let primary = homeCard;
 let selected = null;
 let lastDepartment = null;
 let introTimeout;
-let pendingStudioLoading = false;
+let pendingEntry = null;
+let activeRouteWipe = null;
 let studioLoadingTimeout;
 
 function finishIntro() {
@@ -48,11 +52,12 @@ async function playIntro() {
 function hideStudioLoading() {
   window.clearTimeout(studioLoadingTimeout);
   studioLoading.hidden = true;
-  studioLoading.classList.remove("is-leaving");
+  studioLoading.classList.remove("is-leaving", "is-wiping");
   shell.inert = false;
 }
 
-function playStudioLoading(title) {
+function playStudioLoading(title, withWipe) {
+  studioLoading.classList.toggle("is-wiping", withWipe);
   studioLoading.hidden = false;
   shell.inert = true;
   studioLoading.focus({ preventScroll: true });
@@ -69,7 +74,60 @@ function playStudioLoading(title) {
       studioLoading.classList.add("is-leaving");
       studioLoadingTimeout = window.setTimeout(revealColumn, 240);
     }
-  }, 1100);
+  }, 1100 + (withWipe ? routeWipeDuration : 0));
+}
+
+function clearRouteWipe() {
+  activeRouteWipe?.remove();
+  activeRouteWipe = null;
+}
+
+function startRouteWipe() {
+  const layer = document.createElement("div");
+  layer.className = "route-wipe";
+  layer.setAttribute("aria-hidden", "true");
+
+  const outgoing = document.createElement("div");
+  outgoing.className = "route-wipe-outgoing";
+  outgoing.inert = true;
+
+  const outgoingShell = shell.cloneNode(true);
+  for (const element of outgoingShell.querySelectorAll("[id]")) {
+    element.removeAttribute("id");
+  }
+  const rect = shell.getBoundingClientRect();
+  Object.assign(outgoingShell.style, {
+    position: "absolute",
+    top: `${rect.top}px`,
+    left: `${rect.left}px`,
+    width: `${rect.width}px`,
+    margin: "0"
+  });
+
+  // Keep the outgoing cards at their current positions even during a quick second tap.
+  const snapshotSelector = ".department, .prop, .software";
+  const snapshot = outgoingShell.querySelectorAll(snapshotSelector);
+  shell.querySelectorAll(snapshotSelector).forEach((element, index) => {
+    const style = getComputedStyle(element);
+    for (const property of ["transform", "scale", "translate", "opacity"]) {
+      snapshot[index].style[property] = style[property];
+    }
+  });
+
+  const divider = document.createElement("div");
+  divider.className = "route-wipe-divider";
+  outgoing.append(backdrop.cloneNode(true), outgoingShell);
+  layer.append(outgoing, divider);
+  document.body.append(layer);
+  activeRouteWipe = layer;
+
+  const timing = { duration: routeWipeDuration, easing: "cubic-bezier(.45,0,.3,1)", fill: "both" };
+  const wipe = outgoing.animate([{ clipPath: "inset(0 0 0 0%)" }, { clipPath: "inset(0 0 0 100%)" }], timing);
+  divider.animate([{ left: "0%" }, { left: "100%" }], timing);
+  function finishWipe() {
+    if (activeRouteWipe === layer) clearRouteWipe();
+  }
+  wipe.finished.then(finishWipe, finishWipe);
 }
 
 function selectDepartment(card) {
@@ -148,11 +206,12 @@ for (const card of cards) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (selected === card) {
       lastDepartment = card;
-      pendingStudioLoading = card === homeCard;
+      pendingEntry = card;
       return;
     }
 
     event.preventDefault();
+    if (card !== homeCard) constructionImage.loading = "eager";
     selectDepartment(card);
   });
 }
@@ -161,8 +220,11 @@ function showRoute(moveFocus) {
   const route = location.hash === "#manga" ? "#studio" : location.hash;
   const department = cards.find((card) => card.hash === route);
   const underConstruction = Boolean(department && department !== homeCard);
-  const useStudioLoading = pendingStudioLoading && department === homeCard;
-  pendingStudioLoading = false;
+  const entering = Boolean(department && pendingEntry === department);
+  const withWipe = entering && !guide.hidden && !reduceMotion.matches;
+  pendingEntry = null;
+  clearRouteWipe();
+  if (withWipe) startRouteWipe();
   if (!studioLoading.hidden) hideStudioLoading();
 
   guide.hidden = Boolean(department);
@@ -185,7 +247,7 @@ function showRoute(moveFocus) {
     title.textContent = department.dataset.name;
     document.querySelector("#column-focus").textContent = department.dataset.focus;
     column.style.setProperty("--column-color", getComputedStyle(department).getPropertyValue("--accent"));
-    if (useStudioLoading) playStudioLoading(title);
+    if (entering) playStudioLoading(title, withWipe);
     else if (moveFocus) title.focus();
     return;
   }
@@ -200,7 +262,10 @@ document.querySelector(".interaction-hint").addEventListener("animationend", (ev
 shell.addEventListener("pointerdown", finishIntro, { capture: true, once: true });
 document.addEventListener("keydown", finishIntro, { capture: true, once: true });
 reduceMotion.addEventListener("change", (event) => {
-  if (event.matches) finishIntro();
+  if (event.matches) {
+    finishIntro();
+    clearRouteWipe();
+  }
 });
 document.querySelector(".brand").addEventListener("click", () => selectDepartment(null));
 document.addEventListener("keydown", (event) => {
