@@ -1,6 +1,11 @@
 const guide = document.querySelector("#guide");
 const column = document.querySelector("#column");
 const studioColumn = document.querySelector("#studio-column");
+const studioWorks = studioColumn.querySelector(".studio-works");
+const studioHeading = studioColumn.querySelector(".column-heading");
+const studioJoin = document.querySelector("#studio-join");
+const joinLink = studioHeading.querySelector(".studio-join-link");
+const joinFrost = document.querySelector(".studio-join-transition");
 const constructionView = document.querySelector("#construction-view");
 const constructionDepartment = document.querySelector("#construction-department");
 const constructionImage = constructionView.querySelector("img");
@@ -15,6 +20,8 @@ const cards = [...departments.children];
 const homeCard = cards[0];
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const routeWipeDuration = 660;
+const coverWipeDuration = 480;
+const coverSpacing = 640;
 let primary = homeCard;
 let selected = null;
 let lastDepartment = null;
@@ -23,10 +30,55 @@ let pendingEntry = null;
 let activeRouteWipe = null;
 let studioLoadingTimeout;
 let activeWorkStream = null;
+let joinTransition = null;
 
 function finishIntro() {
   window.clearTimeout(introTimeout);
-  document.documentElement.classList.remove("intro-pending", "intro-running");
+  const root = document.documentElement;
+  if (root.classList.contains("intro-running")) {
+    for (const slide of backdrop.querySelectorAll(".cover-slide")) {
+      slide.getAnimations().forEach((animation) => animation.cancel());
+    }
+    backdrop.querySelectorAll(".intro-sweep").forEach((line) => line.remove());
+  }
+  root.classList.remove("intro-pending", "intro-running");
+}
+
+function animateCover(slide, index) {
+  const fromRight = slide.dataset.from.endsWith("right");
+  const fromBottom = slide.dataset.from.startsWith("bottom");
+  const corners = [
+    [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+    [[0, 0], [100, 0], [100, 0], [0, 100], [0, 100]],
+    [[0, 0], [100, 0], [100, 100], [100, 100], [0, 100]]
+  ];
+  const frames = corners.map((points, frame) => {
+    const coordinates = points.map(([x, y]) =>
+      `${fromRight ? 100 - x : x}% ${fromBottom ? 100 - y : y}%`
+    );
+    return { offset: frame / 2, clipPath: `polygon(${coordinates.join(", ")})` };
+  });
+  const timing = { duration: coverWipeDuration, delay: index * coverSpacing, easing: "linear" };
+  slide.animate(frames, { ...timing, fill: "both" });
+
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const sweep = document.createElementNS(svgNamespace, "svg");
+  sweep.setAttribute("class", "intro-sweep");
+  sweep.setAttribute("viewBox", "0 0 100 100");
+  sweep.setAttribute("preserveAspectRatio", "none");
+  const line = document.createElementNS(svgNamespace, "line");
+  line.setAttribute("x1", "0");
+  line.setAttribute("x2", "100");
+  const slopesDown = fromRight !== fromBottom;
+  line.setAttribute("y1", slopesDown ? "0" : "100");
+  line.setAttribute("y2", slopesDown ? "100" : "0");
+  sweep.append(line);
+  backdrop.append(sweep);
+  const start = fromRight ? 100 : -100;
+  sweep.animate([start, -start].map((x) => ({
+    opacity: 1,
+    transform: `translateX(${x}%)`
+  })), timing);
 }
 
 async function playIntro() {
@@ -38,10 +90,10 @@ async function playIntro() {
   }
 
   introTimeout = window.setTimeout(finishIntro, 3000);
-  const covers = [...document.querySelectorAll(".site-backdrop img")];
+  const slides = [...backdrop.querySelectorAll(".cover-slide")];
 
   try {
-    await Promise.all(covers.map((cover) => cover.decode()));
+    await Promise.all(slides.map((slide) => slide.querySelector("img").decode()));
   } catch {
     finishIntro();
     return;
@@ -49,7 +101,10 @@ async function playIntro() {
 
   if (root.classList.replace("intro-pending", "intro-running")) {
     window.clearTimeout(introTimeout);
-    introTimeout = window.setTimeout(finishIntro, 3500);
+    const glassStart = (slides.length - 1) * coverSpacing + coverWipeDuration + 150;
+    root.style.setProperty("--intro-glass-start", `${glassStart}ms`);
+    slides.forEach(animateCover);
+    introTimeout = window.setTimeout(finishIntro, glassStart + 2100);
   }
 }
 
@@ -60,6 +115,11 @@ function hideStudioLoading() {
   shell.inert = false;
 }
 
+function showStudioWorks() {
+  studioWorks.classList.remove("is-waiting");
+  studioWorks.classList.add("is-entering");
+}
+
 function playStudioLoading(title, withWipe) {
   studioLoading.classList.toggle("is-wiping", withWipe);
   studioLoading.hidden = false;
@@ -68,7 +128,8 @@ function playStudioLoading(title, withWipe) {
 
   studioLoadingTimeout = window.setTimeout(() => {
     clearRouteWipe();
-    if (!reduceMotion.matches) startRouteWipe(studioLoading);
+    if (reduceMotion.matches) showStudioWorks();
+    else startRouteWipe(studioLoading, false, showStudioWorks);
     hideStudioLoading();
     title.focus();
   }, 1100 + (withWipe ? routeWipeDuration : 0));
@@ -79,7 +140,7 @@ function clearRouteWipe() {
   activeRouteWipe = null;
 }
 
-function startRouteWipe(previousView, reverse = false) {
+function startRouteWipe(previousView, reverse = false, onComplete) {
   const layer = document.createElement("div");
   layer.className = "route-wipe";
   layer.setAttribute("aria-hidden", "true");
@@ -102,8 +163,8 @@ function startRouteWipe(previousView, reverse = false) {
     margin: "0"
   });
 
-  // Keep the outgoing cards at their current positions even during a quick second tap.
-  const snapshotSelector = ".department, .prop, .software";
+  // Freeze animated elements in the outgoing view at their current positions.
+  const snapshotSelector = ".department, .prop, .software, .studio-works h2, .work-list > li, .studio-join, .studio-join > *";
   const snapshot = frozenView.querySelectorAll(snapshotSelector);
   previousView.querySelectorAll(snapshotSelector).forEach((element, index) => {
     const style = getComputedStyle(element);
@@ -114,7 +175,11 @@ function startRouteWipe(previousView, reverse = false) {
 
   const divider = document.createElement("div");
   divider.className = "route-wipe-divider";
-  outgoing.append(backdrop.cloneNode(true), frozenView);
+  outgoing.append(backdrop.cloneNode(true));
+  if (!joinFrost.hidden && joinFrost.classList.contains("is-background")) {
+    outgoing.append(joinFrost.cloneNode(true));
+  }
+  outgoing.append(frozenView);
   layer.append(outgoing, divider);
   document.body.append(layer);
   activeRouteWipe = layer;
@@ -125,7 +190,9 @@ function startRouteWipe(previousView, reverse = false) {
   const wipe = outgoing.animate([{ clipPath: "inset(0)" }, { clipPath: clipped }], timing);
   divider.animate(linePositions.map((left) => ({ left })), timing);
   function finishWipe() {
-    if (activeRouteWipe === layer) clearRouteWipe();
+    if (activeRouteWipe !== layer) return;
+    clearRouteWipe();
+    onComplete?.();
   }
   wipe.finished.then(finishWipe, finishWipe);
 }
@@ -216,9 +283,46 @@ for (const card of cards) {
   });
 }
 
+function setJoinFrost(visible) {
+  const previous = joinTransition;
+  joinTransition = null;
+  previous?.animation.cancel();
+  joinFrost.hidden = !visible;
+  joinFrost.classList.toggle("is-background", visible);
+}
+
+function sweepJoinFrost(reverse = false) {
+  joinFrost.hidden = false;
+  joinFrost.classList.remove("is-background");
+  const frames = [
+    { maskPosition: "0% 0%", backdropFilter: "blur(3px)" },
+    { maskPosition: "0% 100%", backdropFilter: "blur(20px)" }
+  ];
+  const animation = joinFrost.animate(reverse ? frames.reverse() : frames, {
+    duration: 620, easing: "ease-in-out", fill: "forwards"
+  });
+  const transition = { animation, reverse };
+  joinTransition = transition;
+  animation.finished.then(() => {
+    if (joinTransition !== transition) return;
+    if (reverse) setJoinFrost(false);
+    else location.hash = joinLink.hash;
+  }, () => {
+    if (joinTransition === transition) setJoinFrost(!studioJoin.hidden);
+  });
+}
+
+joinLink.addEventListener("click", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || reduceMotion.matches) return;
+  event.preventDefault();
+  if (!joinTransition) sweepJoinFrost();
+});
+
 function showRoute(moveFocus) {
   const route = location.hash === "#manga" ? "#studio" : location.hash;
-  const department = cards.find((card) => card.hash === route);
+  const joining = route === joinLink.hash;
+  const department = joining ? homeCard : cards.find((card) => card.hash === route);
+  const leavingJoinForStudio = !joining && department === homeCard && !studioJoin.hidden;
   const underConstruction = Boolean(department && department !== homeCard);
   const entering = Boolean(department && pendingEntry === department);
   const returning = !department && !column.hidden;
@@ -226,18 +330,31 @@ function showRoute(moveFocus) {
   pendingEntry = null;
   clearRouteWipe();
   if (withWipe) startRouteWipe(studioLoading.hidden ? shell : studioLoading, returning);
+  if (leavingJoinForStudio && !reduceMotion.matches) sweepJoinFrost(true);
+  else setJoinFrost(joining);
   if (!studioLoading.hidden) hideStudioLoading();
   if (department !== homeCard && workPlayer.open) workPlayer.close();
+  studioWorks.classList.remove("is-entering");
+  studioWorks.classList.toggle("is-waiting", entering && department === homeCard);
 
   guide.hidden = Boolean(department);
   column.hidden = !department;
   column.classList.toggle("is-construction", underConstruction);
   studioColumn.hidden = underConstruction;
+  studioHeading.hidden = joining;
+  studioWorks.hidden = joining;
+  studioJoin.hidden = !joining;
   constructionView.hidden = !underConstruction;
   constructionDepartment.hidden = !underConstruction;
 
   if (department) {
     finishIntro();
+    if (joining) {
+      document.title = "工作室 QQ 群 · 漫研社";
+      if (moveFocus) document.querySelector("#studio-join-title").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+      return;
+    }
     document.title = department.dataset.name + " · 漫研社";
     if (underConstruction) {
       constructionDepartment.textContent = department.dataset.name;
@@ -250,7 +367,10 @@ function showRoute(moveFocus) {
     document.querySelector("#column-focus").textContent = department.dataset.focus;
     column.style.setProperty("--column-color", getComputedStyle(department).getPropertyValue("--accent"));
     if (entering) playStudioLoading(title, withWipe);
-    else if (moveFocus) title.focus();
+    else {
+      showStudioWorks();
+      if (moveFocus) title.focus();
+    }
     return;
   }
 
@@ -317,6 +437,12 @@ reduceMotion.addEventListener("change", (event) => {
   if (event.matches) {
     finishIntro();
     clearRouteWipe();
+    if (joinTransition) {
+      const enterJoin = !joinTransition.reverse;
+      setJoinFrost(!studioJoin.hidden);
+      if (enterJoin) location.hash = joinLink.hash;
+    }
+    if (!column.hidden && !studioColumn.hidden && studioLoading.hidden && studioJoin.hidden) showStudioWorks();
   }
 });
 document.querySelector(".brand").addEventListener("click", () => selectDepartment(null));

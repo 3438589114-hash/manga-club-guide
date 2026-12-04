@@ -5,22 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="漫研社的部门引导页。">
   <title>选择部门 · 漫研社</title>
-  <link rel="preload" href="assets/opening-watercolor.webp" as="image">
-  <link rel="preload" href="assets/guide-cover.png" as="image">
+  <link rel="preload" href="assets/opening-first-sketch.webp" as="image">
   <script>
     if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.documentElement.classList.add("intro-pending");
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=department-cards">
+  <link rel="stylesheet" href="style.css?v=studio-qq-panel">
   <script src="assets/vendor/hls-1.7.4.min.js" defer></script>
-  <script src="guide.js?v=studio-works" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
+  <script src="guide.js?v=studio-qq-panel" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
 </head>
 <body>
   <div class="site-backdrop" aria-hidden="true">
-    <img class="cover-art cover-watercolor" src="assets/opening-watercolor.webp" alt="">
-    <img class="cover-art cover-color" src="assets/guide-cover.png" alt="">
+    <div class="cover-slide" data-from="top-left">
+      <img class="cover-art" src="assets/opening-first-sketch.webp" alt="">
+    </div>
+    <div class="cover-slide" data-from="top-right">
+      <img class="cover-art" src="assets/opening-middle-sketch.webp" alt="">
+    </div>
+    <div class="cover-slide" data-from="bottom-left">
+      <img class="cover-art" src="assets/opening-watercolor.webp" alt="">
+    </div>
+    <div class="cover-slide cover-final" data-from="bottom-right">
+      <img class="cover-art" src="assets/guide-cover.png" alt="">
+    </div>
   </div>
+  <div class="studio-join-transition" aria-hidden="true" hidden></div>
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
       <symbol id="edit-timeline" viewBox="0 0 100 100">
@@ -100,8 +110,11 @@
       </div>
       <div id="studio-column">
         <div class="column-heading">
-          <p id="column-focus"></p>
-          <h1 id="column-title" tabindex="-1"></h1>
+          <div>
+            <p id="column-focus"></p>
+            <h1 id="column-title" tabindex="-1"></h1>
+          </div>
+          <a class="studio-join-link" href="#studio-qq">试试吧</a>
         </div>
         <section class="studio-works" aria-labelledby="studio-works-title">
           <h2 id="studio-works-title">历代作品</h2>
@@ -122,6 +135,12 @@
               </button>
             </li>
           </ul>
+        </section>
+        <section id="studio-join" class="studio-join" aria-labelledby="studio-join-title" hidden>
+          <h1 id="studio-join-title" tabindex="-1">工作室 QQ 群</h1>
+          <div class="studio-join-code">QQ群二维码占位符</div>
+          <p class="studio-join-number">QQ群号 <strong>占位符</strong></p>
+          <a class="back" href="#studio">返回工作室</a>
         </section>
       </div>
       <div id="construction-view" class="construction-view" hidden>
