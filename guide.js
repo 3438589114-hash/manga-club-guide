@@ -7,6 +7,9 @@ const constructionImage = constructionView.querySelector("img");
 const shell = document.querySelector(".shell");
 const backdrop = document.querySelector(".site-backdrop");
 const studioLoading = document.querySelector(".studio-loading");
+const workPlayer = document.querySelector("#work-player");
+const workVideo = workPlayer.querySelector("video");
+const playerStatus = workPlayer.querySelector(".player-status");
 const departments = document.querySelector(".departments");
 const cards = [...departments.children];
 const homeCard = cards[0];
@@ -19,6 +22,7 @@ let introTimeout;
 let pendingEntry = null;
 let activeRouteWipe = null;
 let studioLoadingTimeout;
+let activeWorkStream = null;
 
 function finishIntro() {
   window.clearTimeout(introTimeout);
@@ -223,6 +227,7 @@ function showRoute(moveFocus) {
   clearRouteWipe();
   if (withWipe) startRouteWipe(studioLoading.hidden ? shell : studioLoading, returning);
   if (!studioLoading.hidden) hideStudioLoading();
+  if (department !== homeCard && workPlayer.open) workPlayer.close();
 
   guide.hidden = Boolean(department);
   column.hidden = !department;
@@ -252,6 +257,56 @@ function showRoute(moveFocus) {
   document.title = "选择部门 · 漫研社";
   if (moveFocus) lastDepartment?.focus({ preventScroll: true });
 }
+
+function showPlayerStatus(message) {
+  if (!workPlayer.open) return;
+  playerStatus.textContent = message;
+  playerStatus.hidden = false;
+}
+
+for (const work of studioColumn.querySelectorAll(".work-card")) {
+  work.addEventListener("click", () => {
+    const origin = workPlayer.querySelector(".player-origin");
+    origin.href = work.dataset.origin;
+    workPlayer.querySelector("#player-title").textContent = work.querySelector(".work-title").textContent;
+    playerStatus.hidden = true;
+    workVideo.poster = work.querySelector("img").src;
+    workPlayer.showModal();
+
+    if (window.Hls?.isSupported()) {
+      activeWorkStream?.destroy();
+      const stream = new window.Hls({ maxBufferLength: 25, backBufferLength: 25 });
+      activeWorkStream = stream;
+      stream.on(window.Hls.Events.ERROR, (_, data) => {
+        if (data.fatal && activeWorkStream === stream) showPlayerStatus("暂时无法播放这部作品。");
+      });
+      stream.loadSource(work.dataset.video);
+      stream.attachMedia(workVideo);
+    } else if (workVideo.canPlayType("application/vnd.apple.mpegurl")) {
+      workVideo.src = work.dataset.video;
+    } else {
+      showPlayerStatus("当前浏览器可以通过下方链接观看。");
+      return;
+    }
+
+    workVideo.play().catch((error) => {
+      if (error.name === "NotAllowedError") showPlayerStatus("请点播放器上的播放键。");
+    });
+  });
+}
+
+workVideo.addEventListener("playing", () => { playerStatus.hidden = true; });
+workVideo.addEventListener("error", () => {
+  showPlayerStatus("暂时无法播放这部作品。");
+});
+workPlayer.addEventListener("close", () => {
+  if (workPlayer.open) return;
+  workVideo.pause();
+  activeWorkStream?.destroy();
+  activeWorkStream = null;
+  workVideo.removeAttribute("src");
+  workVideo.load();
+});
 
 document.querySelector(".interaction-hint").addEventListener("animationend", (event) => {
   if (event.animationName === "guide-enter") finishIntro();

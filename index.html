@@ -12,8 +12,9 @@
       document.documentElement.classList.add("intro-pending");
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=department-transitions">
-  <script src="guide.js?v=department-transitions" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
+  <link rel="stylesheet" href="style.css?v=studio-works">
+  <script src="assets/vendor/hls-1.7.4.min.js" defer></script>
+  <script src="guide.js?v=studio-works" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
 </head>
 <body>
   <div class="site-backdrop" aria-hidden="true">
@@ -203,7 +204,26 @@
           <p id="column-focus"></p>
           <h1 id="column-title" tabindex="-1"></h1>
         </div>
-        <p class="column-note">此处为部门专栏入口预览。</p>
+        <section class="studio-works" aria-labelledby="studio-works-title">
+          <h2 id="studio-works-title">历代作品</h2>
+          <ul class="work-list">
+            <li>
+              <button type="button" class="work-card" aria-haspopup="dialog"
+                data-video="assets/works/transparent-summer/index.m3u8"
+                data-origin="https://www.bilibili.com/video/BV1QM4y177Gc/">
+                <span class="work-cover">
+                  <img src="assets/works/transparent-summer.webp" width="864" height="540" alt="" loading="lazy" decoding="async">
+                  <span class="work-play" aria-hidden="true"></span>
+                  <span class="work-duration">1:59</span>
+                </span>
+                <span class="work-copy">
+                  <span class="work-title">透明的夏天 永不散场</span>
+                  <span class="work-meta">蔷薇宴静止系 MEP · 1080p</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </section>
       </div>
       <div id="construction-view" class="construction-view" hidden>
         <div class="construction-poster">
@@ -219,5 +239,16 @@
       <span class="loading-caption" role="status">loading……</span>
     </div>
   </div>
+  <dialog id="work-player" class="work-player" aria-labelledby="player-title">
+    <div class="player-header">
+      <h2 id="player-title"></h2>
+      <form method="dialog"><button type="submit" class="player-close">关闭</button></form>
+    </div>
+    <video controls playsinline preload="none"></video>
+    <div class="player-footer">
+      <p class="player-status" role="status" hidden></p>
+      <a class="player-origin" target="_blank" rel="noopener noreferrer">在哔哩哔哩观看</a>
+    </div>
+  </dialog>
 </body>
 </html>
