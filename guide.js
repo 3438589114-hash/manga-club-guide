@@ -52,7 +52,7 @@ async function playIntro() {
 function hideStudioLoading() {
   window.clearTimeout(studioLoadingTimeout);
   studioLoading.hidden = true;
-  studioLoading.classList.remove("is-leaving", "is-wiping");
+  studioLoading.classList.remove("is-wiping");
   shell.inert = false;
 }
 
@@ -62,18 +62,11 @@ function playStudioLoading(title, withWipe) {
   shell.inert = true;
   studioLoading.focus({ preventScroll: true });
 
-  function revealColumn() {
+  studioLoadingTimeout = window.setTimeout(() => {
+    clearRouteWipe();
+    if (!reduceMotion.matches) startRouteWipe(studioLoading);
     hideStudioLoading();
     title.focus();
-  }
-
-  studioLoadingTimeout = window.setTimeout(() => {
-    if (reduceMotion.matches) {
-      revealColumn();
-    } else {
-      studioLoading.classList.add("is-leaving");
-      studioLoadingTimeout = window.setTimeout(revealColumn, 240);
-    }
   }, 1100 + (withWipe ? routeWipeDuration : 0));
 }
 
@@ -82,7 +75,7 @@ function clearRouteWipe() {
   activeRouteWipe = null;
 }
 
-function startRouteWipe() {
+function startRouteWipe(previousView, reverse = false) {
   const layer = document.createElement("div");
   layer.className = "route-wipe";
   layer.setAttribute("aria-hidden", "true");
@@ -91,12 +84,13 @@ function startRouteWipe() {
   outgoing.className = "route-wipe-outgoing";
   outgoing.inert = true;
 
-  const outgoingShell = shell.cloneNode(true);
-  for (const element of outgoingShell.querySelectorAll("[id]")) {
+  const frozenView = previousView.cloneNode(true);
+  frozenView.removeAttribute("id");
+  for (const element of frozenView.querySelectorAll("[id]")) {
     element.removeAttribute("id");
   }
-  const rect = shell.getBoundingClientRect();
-  Object.assign(outgoingShell.style, {
+  const rect = previousView.getBoundingClientRect();
+  Object.assign(frozenView.style, {
     position: "absolute",
     top: `${rect.top}px`,
     left: `${rect.left}px`,
@@ -106,8 +100,8 @@ function startRouteWipe() {
 
   // Keep the outgoing cards at their current positions even during a quick second tap.
   const snapshotSelector = ".department, .prop, .software";
-  const snapshot = outgoingShell.querySelectorAll(snapshotSelector);
-  shell.querySelectorAll(snapshotSelector).forEach((element, index) => {
+  const snapshot = frozenView.querySelectorAll(snapshotSelector);
+  previousView.querySelectorAll(snapshotSelector).forEach((element, index) => {
     const style = getComputedStyle(element);
     for (const property of ["transform", "scale", "translate", "opacity"]) {
       snapshot[index].style[property] = style[property];
@@ -116,14 +110,16 @@ function startRouteWipe() {
 
   const divider = document.createElement("div");
   divider.className = "route-wipe-divider";
-  outgoing.append(backdrop.cloneNode(true), outgoingShell);
+  outgoing.append(backdrop.cloneNode(true), frozenView);
   layer.append(outgoing, divider);
   document.body.append(layer);
   activeRouteWipe = layer;
 
   const timing = { duration: routeWipeDuration, easing: "cubic-bezier(.45,0,.3,1)", fill: "both" };
-  const wipe = outgoing.animate([{ clipPath: "inset(0 0 0 0%)" }, { clipPath: "inset(0 0 0 100%)" }], timing);
-  divider.animate([{ left: "0%" }, { left: "100%" }], timing);
+  const clipped = reverse ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)";
+  const linePositions = reverse ? ["100%", "0%"] : ["0%", "100%"];
+  const wipe = outgoing.animate([{ clipPath: "inset(0)" }, { clipPath: clipped }], timing);
+  divider.animate(linePositions.map((left) => ({ left })), timing);
   function finishWipe() {
     if (activeRouteWipe === layer) clearRouteWipe();
   }
@@ -221,10 +217,11 @@ function showRoute(moveFocus) {
   const department = cards.find((card) => card.hash === route);
   const underConstruction = Boolean(department && department !== homeCard);
   const entering = Boolean(department && pendingEntry === department);
-  const withWipe = entering && !guide.hidden && !reduceMotion.matches;
+  const returning = !department && !column.hidden;
+  const withWipe = !reduceMotion.matches && (returning || (entering && !guide.hidden));
   pendingEntry = null;
   clearRouteWipe();
-  if (withWipe) startRouteWipe();
+  if (withWipe) startRouteWipe(studioLoading.hidden ? shell : studioLoading, returning);
   if (!studioLoading.hidden) hideStudioLoading();
 
   guide.hidden = Boolean(department);
