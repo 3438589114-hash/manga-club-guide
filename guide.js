@@ -1,5 +1,8 @@
 const guide = document.querySelector("#guide");
 const column = document.querySelector("#column");
+const studioColumn = document.querySelector("#studio-column");
+const constructionView = document.querySelector("#construction-view");
+const constructionDepartment = document.querySelector("#construction-department");
 const shell = document.querySelector(".shell");
 const studioLoading = document.querySelector(".studio-loading");
 const departments = document.querySelector(".departments");
@@ -157,20 +160,31 @@ for (const card of cards) {
 function showRoute(moveFocus) {
   const route = location.hash === "#manga" ? "#studio" : location.hash;
   const department = cards.find((card) => card.hash === route);
+  const underConstruction = Boolean(department && department !== homeCard);
   const useStudioLoading = pendingStudioLoading && department === homeCard;
   pendingStudioLoading = false;
   if (!studioLoading.hidden) hideStudioLoading();
 
   guide.hidden = Boolean(department);
   column.hidden = !department;
+  column.classList.toggle("is-construction", underConstruction);
+  studioColumn.hidden = underConstruction;
+  constructionView.hidden = !underConstruction;
+  constructionDepartment.hidden = !underConstruction;
 
   if (department) {
     finishIntro();
+    document.title = department.dataset.name + " · 漫研社";
+    if (underConstruction) {
+      constructionDepartment.textContent = department.dataset.name;
+      if (moveFocus) document.querySelector("#construction-title").focus();
+      return;
+    }
+
     const title = document.querySelector("#column-title");
     title.textContent = department.dataset.name;
     document.querySelector("#column-focus").textContent = department.dataset.focus;
     column.style.setProperty("--column-color", getComputedStyle(department).getPropertyValue("--accent"));
-    document.title = department.dataset.name + " · 漫研社";
     if (useStudioLoading) playStudioLoading(title);
     else if (moveFocus) title.focus();
     return;

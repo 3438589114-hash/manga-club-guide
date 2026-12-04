@@ -194,12 +194,23 @@
       </nav>
     </main>
     <main id="column" class="column" hidden>
-      <a class="back" href="#">返回部门选择</a>
-      <div class="column-heading">
-        <p id="column-focus"></p>
-        <h1 id="column-title" tabindex="-1"></h1>
+      <div class="column-nav">
+        <a class="back" href="#">返回部门选择</a>
+        <p id="construction-department" class="construction-department" hidden></p>
       </div>
-      <p class="column-note">此处为部门专栏入口预览。</p>
+      <div id="studio-column">
+        <div class="column-heading">
+          <p id="column-focus"></p>
+          <h1 id="column-title" tabindex="-1"></h1>
+        </div>
+        <p class="column-note">此处为部门专栏入口预览。</p>
+      </div>
+      <div id="construction-view" class="construction-view" hidden>
+        <div class="construction-poster">
+          <img src="assets/construction.webp" alt="" width="2048" height="1143" loading="lazy" decoding="async">
+          <h1 id="construction-title" class="construction-title" tabindex="-1">施工中……</h1>
+        </div>
+      </div>
     </main>
   </div>
   <div class="studio-loading" tabindex="-1" aria-label="正在进入工作室" hidden>

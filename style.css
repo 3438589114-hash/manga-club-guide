@@ -323,6 +323,7 @@ h1 { margin: 0; font-size: clamp(3.2rem, 6.1vw, 6rem); line-height: 1.05; letter
   white-space: nowrap;
 }
 .column { padding-top: 36px; }
+.column-nav { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .back {
   display: inline-block;
   padding: 10px 15px;
@@ -341,6 +342,47 @@ h1 { margin: 0; font-size: clamp(3.2rem, 6.1vw, 6rem); line-height: 1.05; letter
 .column-heading p { font-weight: 750; margin: 0 0 18px; }
 .column-heading h1:focus { outline: none; }
 .column-note { margin-top: 20px; color: #dfd5ec; }
+.column.is-construction {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 143px);
+}
+.construction-department {
+  margin: 0;
+  color: var(--paper);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.construction-view {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding-top: 19px;
+}
+.construction-poster {
+  position: relative;
+  width: min(100%, 1070px, max(360px, calc((100svh - 245px) * 1.79)));
+  container-type: inline-size;
+}
+.construction-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 13px;
+}
+.construction-title {
+  position: absolute;
+  top: 90.5%;
+  left: 50%;
+  margin: 0;
+  color: #fcf6ff;
+  font-size: clamp(.875rem, 4.2cqw, 3.25rem);
+  line-height: 1;
+  letter-spacing: .1em;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+.construction-title:focus { outline: none; }
 .studio-loading {
   position: fixed;
   z-index: 10;
@@ -407,6 +449,7 @@ h1 { margin: 0; font-size: clamp(3.2rem, 6.1vw, 6rem); line-height: 1.05; letter
 }
 @media (max-width: 680px) {
   .shell { width: calc(100% - 28px); padding-bottom: 24px; }
+  .column.is-construction { min-height: calc(100svh - 88px); }
   .top { min-height: 64px; }
   .brand { font-size: .9rem; gap: 10px; }
   .brand-mark { width: 30px; height: 30px; font-size: 1rem; }
