@@ -12,7 +12,7 @@
       document.documentElement.classList.add("intro-pending");
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=studio-works">
+  <link rel="stylesheet" href="style.css?v=department-cards">
   <script src="assets/vendor/hls-1.7.4.min.js" defer></script>
   <script src="guide.js?v=studio-works" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
 </head>
@@ -23,56 +23,6 @@
   </div>
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
-      <symbol id="microphone" viewBox="0 0 100 100">
-        <g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M28 42v9a22 22 0 0 0 44 0v-9M50 73v13M33 89h34" fill="none"/>
-          <rect x="35" y="11" width="30" height="54" rx="15" fill="#e0d7ff"/>
-          <path d="M35 38h30M41 22h18M40 29h20" fill="none" stroke-width="2.5"/>
-          <path d="M44 49h12" fill="none" stroke="#6895f6" stroke-width="4"/>
-          <path d="M77 23l5-7m0 15 8-2" fill="none"/>
-        </g>
-      </symbol>
-      <symbol id="headphones" viewBox="0 0 100 100">
-        <g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 62V46a32 32 0 0 1 64 0v16" fill="none" stroke-width="7"/>
-          <path d="M30 29a25 25 0 0 1 40 0" fill="none" stroke="#fff1b7" stroke-width="4"/>
-          <rect x="12" y="48" width="20" height="30" rx="8" fill="#8cdaf5"/>
-          <rect x="68" y="48" width="20" height="30" rx="8" fill="#8cdaf5"/>
-          <path d="M32 77c0 9 14 10 23 10" fill="none"/>
-          <rect x="50" y="83" width="15" height="7" rx="4" fill="#f4a3d6"/>
-        </g>
-      </symbol>
-      <symbol id="voice-wave" viewBox="0 0 100 100">
-        <g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="10" y="25" width="80" height="50" rx="12" fill="#fcdf92"/>
-          <path d="M19 50h10l6-10 7 20 9-25 9 26 7-14 6 3h8" fill="none"/>
-        </g>
-      </symbol>
-      <symbol id="guitar" viewBox="0 0 100 100">
-        <g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m45 54 25-28 8 7-24 29z" fill="#ffc773"/>
-          <path d="m69 26 6-14 15 1-10 18-5 3z" fill="#f6d590"/>
-          <path d="M43 52c-7-5-16 0-15 10-9 1-16 8-12 17 5 11 20 14 31 6 7-5 9-11 10-16 7-1 11-8 7-14-3-4-9-3-14 2z" fill="#fb8eb8"/>
-          <path d="m34 73 9 6m-6-10 9 6m0-10 30-39" fill="none" stroke-width="2"/>
-          <circle cx="29" cy="78" r="2" fill="#fff6cb" stroke="none"/>
-        </g>
-      </symbol>
-      <symbol id="music-notes" viewBox="0 0 100 100">
-        <g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M31 64V26l45-10v38M31 36l45-10" fill="none" stroke-width="6"/>
-          <ellipse cx="23" cy="68" rx="13" ry="9" transform="rotate(-19 23 68)" fill="#b8a6ff"/>
-          <ellipse cx="68" cy="58" rx="13" ry="9" transform="rotate(-19 68 58)" fill="#b8a6ff"/>
-        </g>
-      </symbol>
-      <symbol id="amp" viewBox="0 0 100 100">
-        <g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M38 24v-6h24v6" fill="none"/>
-          <rect x="12" y="24" width="76" height="59" rx="8" fill="#f9dc8d"/>
-          <rect x="20" y="44" width="60" height="31" rx="5" fill="#889df3"/>
-          <path d="M27 51h46m-46 8h46m-46 8h46" fill="none" stroke-width="2"/>
-          <path d="M23 34h17m22 0h2m10 0h2" fill="none" stroke-width="3"/>
-        </g>
-      </symbol>
       <symbol id="edit-timeline" viewBox="0 0 100 100">
         <g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
           <rect x="8" y="18" width="84" height="64" rx="9" fill="#fff0fb"/>
@@ -90,19 +40,6 @@
           <path d="M56 61v16" stroke-width="2"/>
         </g>
       </symbol>
-      <symbol id="palette" viewBox="0 0 100 100"><g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="25" width="86" height="53" rx="10" fill="#ffe0f7"/><path d="M16 62h68" fill="none"/><circle cx="24" cy="44" r="7" fill="#ff68a8"/><circle cx="41" cy="44" r="7" fill="#c68bff"/><circle cx="59" cy="44" r="7" fill="#fcb450"/><circle cx="76" cy="44" r="7" fill="#fa80d2"/><path d="M29 69h42" fill="none"/></g></symbol>
-      <symbol id="lipstick" viewBox="0 0 100 100"><g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M40 43V26C40 16 52 11 60 9v34Z" fill="#ff5293"/><rect x="35" y="41" width="30" height="20" rx="3" fill="#ffdc78"/><rect x="32" y="58" width="36" height="32" rx="6" fill="#ad79ed"/><path d="M39 66v15" stroke="#fff" fill="none"/></g></symbol>
-      <symbol id="mirror" viewBox="0 0 100 100"><g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="48" cy="36" r="26" fill="#ff98d7"/><circle cx="48" cy="36" r="18" fill="#bcf5ff"/><path d="M43 34l7-8m2 12 5-5" stroke="#fff"/><rect x="42" y="62" width="12" height="27" rx="6" fill="#ff98d7"/></g></symbol>
-      <symbol id="makeup" viewBox="0 0 100 100"><g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M45 50c-20-3-28-16-20-29C32 10 46 9 53 5c12 9 27 19 22 33-4 11-13 13-20 12z" fill="#ff9bc6"/><path d="M46 63h8l4 24c2 9-17 9-15 0z" fill="#b782f6"/><rect x="41" y="46" width="18" height="20" rx="4" fill="#ffcf70"/><path d="M34 33c0-6 5-11 12-15" fill="none"/></g></symbol>
-      <symbol id="compact" viewBox="0 0 100 100"><g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="49" cy="50" r="34" fill="#9867ee"/><circle cx="49" cy="48" r="28" fill="#ffd6ec"/><circle cx="49" cy="48" r="20" fill="#ff92aa"/><path d="M40 48c0-7 8-9 9-3 3-6 11-4 11 2 0 5-10 11-10 11s-10-6-10-10z" fill="#ff708d" stroke-width="2"/></g></symbol>
-      <symbol id="cake" viewBox="0 0 100 100"><g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 53v20c0 11 72 11 72 0V53" fill="#f9a3bd"/><ellipse cx="50" cy="52" rx="36" ry="14" fill="#ffda8a"/><path d="M14 62c17 10 55 10 72 0" fill="none"/><path d="M50 44c-5 0-12-5-11-10s7-6 11-1c3-9 12-11 14-5 2 3-1 8-5 11 6 1 7 7 3 9-4 2-10-1-12-4z" fill="#ff88b7"/><circle cx="51" cy="39" r="3" fill="#fff2b2"/></g></symbol>
-      <symbol id="paintbrush" viewBox="0 0 100 100"><g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M43 51 73 16c7-8 15-2 10 6L54 62" fill="#82dbe9"/><path d="M36 56l7-7 13 12-7 8" fill="#ffe16c"/><path d="M44 68C44 83 30 85 14 87c7-8 6-20 18-24 4-1 8 1 12 5z" fill="#ff7cb9"/></g></symbol>
-      <symbol id="paint" viewBox="0 0 100 100"><g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M48 15C24 15 10 33 10 53c0 22 18 32 36 32 11 0 15-7 11-13-8-11 0-15 8-11 14 7 23-2 23-15 0-17-19-31-40-31z" fill="#fff6be"/><circle cx="25" cy="49" r="6" fill="#76e7ef"/><circle cx="37" cy="33" r="6" fill="#a990ff"/><circle cx="54" cy="30" r="6" fill="#ff7cb9"/><circle cx="70" cy="39" r="6" fill="#ffad76"/><circle cx="37" cy="66" r="8" fill="#b4e279"/></g></symbol>
-      <symbol id="charm" viewBox="0 0 100 100"><g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 29V19c0-14 17-14 17-4 0 5-5 8-11 8" fill="none"/><path d="M50 33l9 17 20 4-14 14 2 20-17-9-18 9 3-20-15-14 20-4z" fill="#ff93be"/><circle cx="50" cy="62" r="7" fill="#fff094"/></g></symbol>
-      <symbol id="stick" viewBox="0 0 100 100"><g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M36 63V21c0-15 28-15 28 0v42z" fill="currentColor"/><path d="M44 21v34" fill="none" stroke="#fff" stroke-width="4"/><rect x="37" y="61" width="26" height="26" rx="5" fill="#312647"/><path d="M45 70h10" stroke="#fff" fill="none"/></g></symbol>
-      <symbol id="pom" viewBox="0 0 100 100"><g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 13l6 11 13-8 1 14 16-3-6 14 13 6-12 9 9 11-15 2 2 15-14-7-7 13-8-13-14 7 2-15-15-2 9-11-12-9 13-6-6-14 16 3 1-14 13 8z" fill="currentColor"/><path d="m48 48-6-17m10 17 8-17m-12 20-17 4m20-4 17 4m-19-2-8 13m11-13 8 13" fill="none" stroke="#fff" stroke-width="3"/></g></symbol>
-      <symbol id="poster" viewBox="0 0 100 100"><g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10h59v80H21z" fill="#fff5df"/><path d="M28 17h45v38H28z" fill="currentColor"/><path d="m28 53 17-19 10 9 8-11 10 10v13H28z" fill="#26243c"/><circle cx="59" cy="28" r="5" fill="#fff4a4"/><path d="M31 65h36m-36 8h26m-26 8h17" fill="none"/></g></symbol>
-      <symbol id="eventPoster" viewBox="0 0 100 100"><g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10h59v80H21z" fill="currentColor"/><path d="M33 24h35m-35 8h25" fill="none"/><path d="m50 40 4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="#fff9b4"/><path d="M35 79h31" fill="none"/></g></symbol>
     </defs>
   </svg>
   <div class="shell">
@@ -131,64 +68,26 @@
           </span>
         </a>
         <a class="department cos" href="#cos" data-name="cos部" data-focus="化妆 · 角色造型">
-          <span class="illustration" aria-hidden="true">
-            <svg class="prop" viewBox="0 0 100 100"><use href="#palette"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#lipstick"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#mirror"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#makeup"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#compact"></use></svg>
-          </span>
           <span class="card-copy"><span class="card-title">cos部</span><span class="card-desc">施工中……</span></span>
           <span class="card-enter" hidden>再点进入专栏</span>
         </a>
         <a class="department huagao" href="#huagao" data-name="花糕部" data-focus="绘画 · 周边制作">
-          <span class="illustration" aria-hidden="true">
-            <svg class="prop" viewBox="0 0 100 100"><use href="#cake"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#paintbrush"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#charm"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#paint"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#paintbrush"></use></svg>
-          </span>
           <span class="card-copy"><span class="card-title">花糕部</span><span class="card-desc">施工中……</span></span>
           <span class="card-enter" hidden>再点进入专栏</span>
         </a>
         <a class="department cheer" href="#cheer" data-name="应援团" data-focus="应援棒 · 花球">
-          <span class="illustration" aria-hidden="true">
-            <svg class="prop" viewBox="0 0 100 100"><use href="#pom"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#stick"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#stick"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#pom"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#stick"></use></svg>
-          </span>
           <span class="card-copy"><span class="card-title">应援团</span><span class="card-desc">施工中……</span></span>
           <span class="card-enter" hidden>再点进入专栏</span>
         </a>
         <a class="department pr" href="#pr" data-name="公关部" data-focus="海报展示">
-          <span class="illustration" aria-hidden="true">
-            <svg class="prop" viewBox="0 0 100 100"><use href="#poster"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#eventPoster"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#eventPoster"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#poster"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#eventPoster"></use></svg>
-          </span>
           <span class="card-copy"><span class="card-title">公关部</span><span class="card-desc">施工中……</span></span>
           <span class="card-enter" hidden>再点进入专栏</span>
         </a>
         <a class="department cv" href="#cv" data-name="cv部" data-focus="配音">
-          <span class="illustration" aria-hidden="true">
-            <svg class="prop" viewBox="0 0 100 100"><use href="#microphone"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#headphones"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#voice-wave"></use></svg>
-          </span>
           <span class="card-copy"><span class="card-title">cv部</span><span class="card-desc">施工中……</span></span>
           <span class="card-enter" hidden>再点进入专栏</span>
         </a>
         <a class="department music" href="#music" data-name="轻音部" data-focus="轻音">
-          <span class="illustration" aria-hidden="true">
-            <svg class="prop" viewBox="0 0 100 100"><use href="#guitar"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#music-notes"></use></svg>
-            <svg class="prop" viewBox="0 0 100 100"><use href="#amp"></use></svg>
-          </span>
           <span class="card-copy"><span class="card-title">轻音部</span><span class="card-desc">施工中……</span></span>
           <span class="card-enter" hidden>再点进入专栏</span>
         </a>
