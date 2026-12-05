@@ -3,11 +3,20 @@ const column = document.querySelector("#column");
 const studioColumn = document.querySelector("#studio-column");
 const studioWorks = studioColumn.querySelector(".studio-works");
 const studioHeading = studioColumn.querySelector(".column-heading");
+const studioInterior = document.querySelector("#studio-interior");
+const departmentBack = document.querySelector("#column-back");
+const studioInteriorBack = document.querySelector("#studio-interior-back");
+const studioEnter = document.querySelector(".studio-enter-link");
+const studioTide = document.querySelector(".studio-tide");
+const tideWave = studioTide.querySelector("svg");
 const studioJoinContent = [studioHeading, studioWorks];
 const studioJoin = document.querySelector("#studio-join");
 const studioJoinBack = studioJoin.querySelector(".back");
 const joinLink = studioHeading.querySelector(".studio-join-link");
 const joinFrost = document.querySelector(".studio-join-transition");
+const joinBurstLayer = document.querySelector(".studio-join-burst");
+const joinSea = joinBurstLayer.querySelector(".studio-join-sea");
+const joinRing = joinBurstLayer.querySelector(".studio-join-ring");
 const constructionView = document.querySelector("#construction-view");
 const constructionDepartment = document.querySelector("#construction-department");
 const constructionImage = constructionView.querySelector("img");
@@ -29,6 +38,31 @@ const studioLoadingDuration = 1100;
 const studioChargeDuration = 950;
 const coverWipeDuration = 480;
 const coverSpacing = coverWipeDuration / 2;
+const workStickers = [
+  "blue-rabbit", "paper-plane-sticker", "camera-sticker", "rabbit-badge", "letter-sticker",
+  "rabbit-doodles", "orange-rabbits", "flower-cluster", "summer-stars", "citrus-ribbon",
+  "mint-flower", "pink-flower", "sky-flower", "white-sparkles",
+  "summer-shopping", "summer-coast", "summer-reading", "summer-camera", "summer-cycling",
+  "summer-diving", "summer-delivery", "summer-exploring", "summer-plane", "summer-sitting",
+];
+const workStickerStorageKey = "manga-work-corner-stickers";
+// The first ten images are all the loose objects from the PPT opening slide.
+const joinBurstParts = [
+  { asset: "qq-burst/blue-crate", width: 113, desktop: [-1, -.49], phone: [.18, -.79], tilt: -17 },
+  { asset: "qq-burst/flying-pieces", width: 137, desktop: [.38, -.97], phone: [.53, -.91], tilt: 13 },
+  { asset: "qq-burst/blue-panel", width: 95, desktop: [.93, -.57], phone: [.81, -.58], tilt: 22 },
+  { asset: "qq-burst/equipment", width: 130, desktop: [-1.04, .02], phone: [.19, .51], tilt: -11 },
+  { asset: "qq-burst/folding-chair", width: 101, desktop: [1.08, .07], phone: [.78, .55], tilt: 15 },
+  { asset: "qq-burst/travel-gear", width: 114, desktop: [-.92, .58], phone: [.34, .99], tilt: -17 },
+  { asset: "qq-burst/cords", width: 97, desktop: [-.23, -.97], phone: [.33, -.48], tilt: -20 },
+  { asset: "qq-burst/rolled-pack", width: 82, desktop: [1, .82], phone: [.62, .99], tilt: 16 },
+  { asset: "qq-burst/small-props", width: 108, desktop: [.41, .92], phone: [.54, .46], tilt: 15 },
+  { asset: "qq-burst/orange-truck", width: 151, desktop: [1.04, .45], phone: [.78, -.98], tilt: 13 },
+  { asset: "summer-stars", width: 112, desktop: [-.57, -.86], phone: [.12, -.37], tilt: -13 },
+  { asset: "orange-star", width: 47, desktop: [1.13, -.22], phone: [.92, -.29], tilt: 22 },
+  { asset: "sky-flower", width: 37, desktop: [-.73, .82], phone: [.13, .93], tilt: -15 },
+  { asset: "citrus", width: 67, desktop: [-1.17, .29], phone: [.91, .91], tilt: 19 },
+];
 let primary = homeCard;
 let selected = null;
 let lastDepartment = null;
@@ -38,8 +72,10 @@ let activeRouteWipe = null;
 let studioLoadingTimeout;
 let studioLoadingFrame;
 let activeWorkStream = null;
+let lastWorkStickers;
 let joinTransition = null;
 let joinPanelMotion = null;
+let activeStudioTide = null;
 
 function finishIntro() {
   window.clearTimeout(introTimeout);
@@ -369,13 +405,86 @@ async function sweepJoinFrost(reverse = false) {
 joinLink.addEventListener("click", (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || reduceMotion.matches) return;
   event.preventDefault();
-  if (!joinTransition) sweepJoinFrost();
+  if (!joinTransition) {
+    prepareJoinBurst();
+    sweepJoinFrost();
+  }
 });
+
+let joinBurstImages;
+
+function prepareJoinBurst() {
+  if (joinBurstImages) return joinBurstImages;
+  joinBurstImages = joinBurstParts.map(({ asset }) => {
+    const image = document.createElement("img");
+    image.alt = "";
+    image.draggable = false;
+    image.decoding = "async";
+    image.src = `assets/studio-summer/${asset}.webp`;
+    return image;
+  });
+  joinBurstLayer.append(...joinBurstImages);
+  return joinBurstImages;
+}
+
+function animateJoinBurst(duration) {
+  const bounds = studioJoin.getBoundingClientRect();
+  const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = window.innerHeight;
+  const compact = viewportWidth < 720;
+  const centerX = bounds.left + bounds.width / 2;
+  const centerY = bounds.top + bounds.height / 2;
+  const reachX = Math.min(bounds.width / 2 + 145, viewportWidth * .39);
+  const reachY = Math.min(bounds.height / 2 + 86, viewportHeight * .39);
+  const fit = (value, size, length) => Math.max(size / 2 + 4, Math.min(value, length - size / 2 - 4));
+  const transform = (x, y, scale, tilt) =>
+    `translate(-50%, -50%) translate3d(${x}px, ${y}px, 0) rotate(${tilt}deg) scale(${scale})`;
+
+  joinBurstLayer.style.setProperty("--burst-x", `${centerX}px`);
+  joinBurstLayer.style.setProperty("--burst-y", `${centerY}px`);
+  joinBurstLayer.hidden = false;
+
+  const images = prepareJoinBurst();
+  const timing = { duration, fill: "both" };
+  const animations = [
+    joinSea.animate([
+      { opacity: 0, transform: transform(0, 0, .24, 0) },
+      { opacity: .3, transform: transform(0, 0, 1, 0) }
+    ], { ...timing, easing: "cubic-bezier(.18,.7,.24,1)" }),
+    joinRing.animate([
+      { opacity: 0, transform: transform(0, 0, .1, 0) },
+      { opacity: .84, transform: transform(0, 0, .62, 0), offset: .36 },
+      { opacity: 0, transform: transform(0, 0, 1.4, 0) }
+    ], timing),
+  ];
+  const roomAbove = Math.min(120, bounds.top * .48);
+  const roomBelow = Math.max(35, Math.min(116, (viewportHeight - bounds.bottom) * .75));
+  for (const [index, part] of joinBurstParts.entries()) {
+    const image = images[index];
+    const size = part.width * (compact ? .54 : 1);
+    const [phoneX, phoneY] = part.phone;
+    const phoneAnchor = phoneY < 0 ? bounds.top + phoneY * roomAbove : bounds.bottom + phoneY * roomBelow;
+    const targetX = compact ? viewportWidth * phoneX : centerX + part.desktop[0] * reachX;
+    const targetY = compact ? phoneAnchor : centerY + part.desktop[1] * reachY;
+    const x = fit(targetX, size, viewportWidth) - centerX;
+    const y = fit(targetY, size, viewportHeight) - centerY;
+    image.style.width = `${size}px`;
+    const start = transform(0, 0, .23, -part.tilt);
+    animations.push(image.animate([
+      { opacity: 0, transform: start },
+      { opacity: 0, transform: start, offset: .04 + (index % 4) * .031, easing: "cubic-bezier(.23,.42,.43,.95)" },
+      { opacity: .94, transform: transform(x * 1.035, y * 1.035, 1.05, part.tilt + 5), offset: .79 },
+      { opacity: .87, transform: transform(x, y, 1, part.tilt) }
+    ], timing));
+  }
+  return animations;
+}
 
 function clearJoinPanelMotion() {
   const previous = joinPanelMotion;
   joinPanelMotion = null;
   for (const animation of previous?.animations ?? []) animation.cancel();
+  joinBurstLayer.hidden = true;
 }
 
 function playJoinPanel() {
@@ -393,14 +502,14 @@ function playJoinPanel() {
     { opacity: 1, translate: "0 4px", offset: .72, easing },
     { opacity: 1, translate: "none" }
   ];
-  const animations = [studioJoin, ...content].map((element, index) => {
+  const animations = animateJoinBurst(totalDuration);
+  [studioJoin, ...content].forEach((element, index) => {
     const duration = index === 0 ? cardDuration : contentDuration;
     const delay = Math.max(0, index - 1) * stagger;
     // A shared end time preserves the reversed stagger and allows an early return click.
-    const animation = element.animate(frames, { duration, delay, endDelay: totalDuration - duration - delay, fill: "both" });
-    animation.updatePlaybackRate(1.25);
-    return animation;
+    animations.push(element.animate(frames, { duration, delay, endDelay: totalDuration - duration - delay, fill: "both" }));
   });
+  for (const animation of animations) animation.updatePlaybackRate(1.25);
   joinPanelMotion = { animations, leaving: false };
 }
 
@@ -423,14 +532,47 @@ studioJoinBack.addEventListener("click", async (event) => {
   if (joinPanelMotion === motion && location.hash === joinLink.hash) location.hash = studioJoinBack.hash;
 });
 
+function reshuffleWorkStickers() {
+  if (!lastWorkStickers) {
+    lastWorkStickers = {};
+    try {
+      Object.assign(lastWorkStickers, JSON.parse(sessionStorage.getItem(workStickerStorageKey)));
+    } catch {
+      // Keep the previous draw in memory if session storage is unavailable.
+    }
+  }
+
+  const used = new Set();
+  studioWorks.querySelectorAll(".work-card").forEach((card, index) => {
+    const key = card.querySelector(".work-title")?.id || `preview-${index}`;
+    const eligible = workStickers.filter((sticker) => sticker !== lastWorkStickers[key]);
+    const unused = eligible.filter((sticker) => !used.has(sticker));
+    const pool = unused.length ? unused : eligible;
+    const sticker = pool[Math.floor(Math.random() * pool.length)];
+    used.add(sticker);
+    lastWorkStickers[key] = sticker;
+    card.style.setProperty("--work-sticker", `url("assets/studio-summer/${sticker}.webp")`);
+  });
+
+  try {
+    sessionStorage.setItem(workStickerStorageKey, JSON.stringify(lastWorkStickers));
+  } catch {
+    // The in-memory draw still covers navigation within this document.
+  }
+}
+
 function showRoute(moveFocus) {
-  const route = location.hash === "#manga" ? "#studio" : location.hash;
+  const route = location.hash === "#manga" ? homeCard.hash : location.hash;
   const joining = route === joinLink.hash;
-  const department = joining ? homeCard : cards.find((card) => card.hash === route);
-  const leavingJoinForStudio = !joining && department === homeCard && !studioJoin.hidden;
+  const inside = route === studioEnter.hash;
+  const studioLanding = route === homeCard.hash;
+  const leavingInterior = !studioInterior.hidden;
+  const department = joining || inside ? homeCard : cards.find((card) => card.hash === route);
+  const leavingJoinForStudio = studioLanding && !studioJoin.hidden;
   const underConstruction = Boolean(department && department !== homeCard);
   const entering = Boolean(department && pendingEntry === department);
   const returning = !department && !column.hidden;
+  const studioWasVisible = !column.hidden && !studioColumn.hidden && !studioWorks.hidden;
   const withWipe = !reduceMotion.matches && (returning || (entering && !guide.hidden));
   pendingEntry = null;
   clearRouteWipe();
@@ -439,7 +581,7 @@ function showRoute(moveFocus) {
   if (leavingJoinForStudio && !reduceMotion.matches) sweepJoinFrost(true);
   else setJoinFrost(joining);
   if (!studioLoading.hidden) hideStudioLoading();
-  if (joining || department !== homeCard) {
+  if (!studioLanding) {
     if (workPlayer.open) workPlayer.close();
     if (artworkViewer.open) artworkViewer.close();
   }
@@ -450,9 +592,13 @@ function showRoute(moveFocus) {
   column.hidden = !department;
   column.classList.toggle("is-construction", underConstruction);
   studioColumn.hidden = underConstruction;
-  studioHeading.hidden = joining;
-  studioWorks.hidden = joining;
+  studioHeading.hidden = !studioLanding;
+  studioWorks.hidden = !studioLanding;
   studioJoin.hidden = !joining;
+  studioInterior.hidden = !inside;
+  departmentBack.hidden = inside;
+  studioInteriorBack.hidden = !inside;
+  studioEnter.hidden = !studioLanding;
   constructionView.hidden = !underConstruction;
   constructionDepartment.hidden = !underConstruction;
 
@@ -460,9 +606,15 @@ function showRoute(moveFocus) {
     finishIntro();
     if (joining) {
       document.title = "工作室 QQ 群 · 漫研社";
+      window.scrollTo(0, 0);
       playJoinPanel();
       if (moveFocus) document.querySelector("#studio-join-title").focus({ preventScroll: true });
+      return;
+    }
+    if (inside) {
+      document.title = "工作室施工中 · 漫研社";
       window.scrollTo(0, 0);
+      if (moveFocus) studioInterior.querySelector("h1").focus({ preventScroll: true });
       return;
     }
     document.title = department.dataset.name + " · 漫研社";
@@ -472,6 +624,7 @@ function showRoute(moveFocus) {
       return;
     }
 
+    if (!studioWasVisible) reshuffleWorkStickers();
     const title = document.querySelector("#column-title");
     title.textContent = department.dataset.name;
     document.querySelector("#column-focus").textContent = department.dataset.focus;
@@ -479,13 +632,58 @@ function showRoute(moveFocus) {
     if (entering) playStudioLoading(title, withWipe);
     else {
       showStudioWorks();
-      if (moveFocus) title.focus();
+      if (moveFocus) (leavingInterior ? studioEnter : title).focus();
     }
     return;
   }
 
   document.title = "选择部门 · 漫研社";
   if (moveFocus) lastDepartment?.focus({ preventScroll: true });
+}
+
+function clearStudioTide() {
+  activeStudioTide?.cancel();
+  activeStudioTide = null;
+  studioTide.hidden = true;
+}
+
+async function navigateRoute(moveFocus) {
+  clearStudioTide();
+  const next = location.hash;
+  const rising = next === studioEnter.hash && !column.hidden && !studioWorks.hidden;
+  const receding = !studioInterior.hidden && (next === homeCard.hash || next === "#manga");
+  if (reduceMotion.matches || (!rising && !receding)) {
+    showRoute(moveFocus);
+    return;
+  }
+
+  const center = { transform: "translateY(0)" };
+  const below = { transform: "translateY(100%)" };
+  const above = { transform: "translateY(-100%)" };
+  studioTide.hidden = false;
+  const cover = tideWave.animate([rising ? below : above, center], {
+    duration: rising ? 440 : 495,
+    easing: "cubic-bezier(.34,.11,.56,1)",
+    fill: "both",
+  });
+  activeStudioTide = cover;
+
+  try {
+    await cover.finished;
+    if (activeStudioTide !== cover || location.hash !== next) return;
+    showRoute(moveFocus);
+    const reveal = tideWave.animate([center, rising ? above : below], {
+      duration: rising ? 500 : 570,
+      easing: "cubic-bezier(.35,.05,.55,1)",
+      fill: "both",
+    });
+    activeStudioTide = reveal;
+    cover.cancel();
+    await reveal.finished;
+    if (activeStudioTide === reveal) clearStudioTide();
+  } catch {
+    // A newer route can cancel either phase before it finishes.
+  }
 }
 
 const workTabs = [...studioWorks.querySelectorAll(".work-tabs button")];
@@ -597,13 +795,14 @@ reduceMotion.addEventListener("change", (event) => {
       if (joinTransition.reverse) setJoinFrost(false);
       else location.hash = joinLink.hash;
     }
-    if (!column.hidden && !studioColumn.hidden && studioLoading.hidden && studioJoin.hidden) showStudioWorks();
+    if (activeStudioTide) navigateRoute(true);
+    if (!column.hidden && !studioWorks.hidden && studioLoading.hidden) showStudioWorks();
   }
 });
 document.querySelector(".brand").addEventListener("click", () => selectDepartment(null));
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && selected && !guide.hidden) selectDepartment(null);
 });
-window.addEventListener("hashchange", () => showRoute(true));
+window.addEventListener("hashchange", () => navigateRoute(true));
 showRoute(false);
 playIntro();

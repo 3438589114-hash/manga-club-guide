@@ -12,8 +12,10 @@
     }
   </script>
   <link rel="stylesheet" href="style.css?v=work-categories">
+  <link rel="stylesheet" href="studio-summer.css?v=studio-tide">
   <script src="assets/vendor/hls-1.7.4.min.js" defer></script>
-  <script src="guide.js?v=work-categories" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
+  <script src="guide.js?v=studio-tide" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
+  <script src="studio-stickers.js?v=studio-tide" defer></script>
 </head>
 <body>
   <div class="site-backdrop" aria-hidden="true">
@@ -30,7 +32,39 @@
       <img class="cover-art" src="assets/guide-cover.png" alt="">
     </div>
   </div>
+  <div class="studio-water-background" aria-hidden="true" hidden>
+    <canvas class="studio-water-sheen"></canvas>
+  </div>
   <div class="studio-join-transition" aria-hidden="true" hidden></div>
+  <div class="studio-join-burst" aria-hidden="true" hidden>
+    <span class="studio-join-sea"></span>
+    <span class="studio-join-ring"></span>
+  </div>
+  <div class="studio-tide" aria-hidden="true" hidden>
+    <svg class="studio-tide-wave" viewBox="0 0 1200 1120" preserveAspectRatio="none" focusable="false">
+      <defs>
+        <linearGradient id="studio-tide-water" x2=".3" y2="1">
+          <stop stop-color="#c7fbf9"/>
+          <stop offset=".17" stop-color="#73dbeb"/>
+          <stop offset=".52" stop-color="#288fcb"/>
+          <stop offset=".86" stop-color="#6bd8e8"/>
+          <stop offset="1" stop-color="#d7fffa"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#studio-tide-water)" d="M0 88C140 120 210 57 362 39S576 120 722 85S1005 13 1200 60V1039C1030 1018 934 1100 765 1076S550 1007 398 1053S109 1103 0 1042Z"/>
+      <path fill="#d9fffb" fill-opacity=".45" d="M0 88C140 120 210 57 362 39S576 120 722 85S1005 13 1200 60V94C996 44 880 114 718 126S468 70 364 79S131 162 0 119Z"/>
+      <path fill="#d9fffb" fill-opacity=".45" d="M0 1005C140 1054 254 1045 394 1016S600 980 768 1040S1034 983 1200 1003V1039C1030 1018 934 1100 765 1076S550 1007 398 1053S109 1103 0 1042Z"/>
+      <path fill="none" stroke="#f2fffe" stroke-width="4" vector-effect="non-scaling-stroke" d="M0 88C140 120 210 57 362 39S576 120 722 85S1005 13 1200 60M0 1042C109 1103 246 1099 398 1053S596 1052 765 1076S1030 1018 1200 1039"/>
+      <path fill="none" stroke="#eafffc" stroke-opacity=".7" stroke-width="1.5" vector-effect="non-scaling-stroke" d="M12 137Q122 162 228 104M378 90Q433 85 497 111M883 100Q1015 54 1148 87M98 1034Q204 1059 300 1039M479 991Q546 985 616 1012M895 1051Q1015 1011 1100 1005"/>
+      <g fill="#efffff" fill-opacity=".82">
+        <ellipse cx="153" cy="85" rx="12" ry="4"/><ellipse cx="199" cy="73" rx="6" ry="3"/>
+        <ellipse cx="422" cy="29" rx="10" ry="3"/><ellipse cx="800" cy="61" rx="13" ry="4"/>
+        <ellipse cx="841" cy="42" rx="5" ry="3"/><ellipse cx="1091" cy="27" rx="11" ry="3"/>
+        <ellipse cx="172" cy="1090" rx="15" ry="4"/><ellipse cx="540" cy="1048" rx="10" ry="4"/>
+        <ellipse cx="657" cy="1080" rx="6" ry="3"/><ellipse cx="952" cy="1074" rx="13" ry="4"/>
+      </g>
+    </svg>
+  </div>
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
       <filter id="loading-sprite-matte" color-interpolation-filters="sRGB">
@@ -116,11 +150,14 @@
     </main>
     <main id="column" class="column" hidden>
       <div class="column-nav">
-        <a class="back" href="#">返回部门选择</a>
+        <a id="column-back" class="back" href="#">返回部门选择</a>
+        <a id="studio-interior-back" class="back" href="#studio" hidden>返回工作室</a>
         <p id="construction-department" class="construction-department" hidden></p>
+        <a class="back studio-enter-link" href="#studio-interior" hidden>进入工作室 <span aria-hidden="true">›</span></a>
       </div>
       <div id="studio-column">
         <div class="column-heading">
+          <span class="studio-stickers" aria-hidden="true"></span>
           <div class="studio-heading-identity">
             <div>
               <p id="column-focus"></p>
@@ -200,6 +237,14 @@
             <img src="assets/studio-sit.webp?v=continuous" alt="" width="204" height="239" loading="lazy">
           </picture>
         </section>
+        <section id="studio-interior" class="studio-interior" aria-labelledby="studio-interior-title" hidden>
+          <div class="studio-interior-heading">
+            <p>工作室</p>
+            <h1 id="studio-interior-title" tabindex="-1">施工中……</h1>
+          </div>
+          <img class="studio-interior-art" src="assets/studio-summer/studio-construction.webp" alt="" width="1024" height="504"
+            loading="lazy" decoding="async">
+        </section>
       </div>
       <div id="construction-view" class="construction-view" hidden>
         <div class="construction-poster">
@@ -245,5 +290,18 @@
       <a class="player-origin" target="_blank" rel="noopener">查看原尺寸</a>
     </div>
   </dialog>
+  <template id="studio-preview-work">
+    <li class="work-card work-placeholder">
+      <div class="work-cover" aria-hidden="true"></div>
+      <div class="work-copy"><h3 class="work-title">占位符</h3></div>
+    </li>
+  </template>
+  <script>
+    if (new URLSearchParams(location.search).get("preview") === "water") {
+      const list = document.querySelector("#work-videos .work-list");
+      const placeholder = document.querySelector("#studio-preview-work").content;
+      list.append(...Array.from({ length: 10 }, () => placeholder.cloneNode(true)));
+    }
+  </script>
 </body>
 </html>
