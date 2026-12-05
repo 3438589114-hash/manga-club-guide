@@ -612,7 +612,7 @@ function showRoute(moveFocus) {
       return;
     }
     if (inside) {
-      document.title = "工作室施工中 · 漫研社";
+      document.title = "工作室公告 · 漫研社";
       window.scrollTo(0, 0);
       if (moveFocus) studioInterior.querySelector("h1").focus({ preventScroll: true });
       return;
@@ -684,6 +684,63 @@ async function navigateRoute(moveFocus) {
   } catch {
     // A newer route can cancel either phase before it finishes.
   }
+}
+
+{
+  const carousel = studioInterior.querySelector(".announcement-carousel");
+  const track = carousel.querySelector(".announcement-track");
+  const slides = [...track.children];
+  const pages = [...carousel.querySelectorAll(".announcement-pager button")];
+  const previous = carousel.querySelector(".announcement-prev");
+  const next = carousel.querySelector(".announcement-next");
+  const status = carousel.querySelector(".announcement-status");
+  let current = 0;
+  let swipeStart;
+
+  function showAnnouncement(index) {
+    if (index < 0 || index >= slides.length || index === current) return;
+    slides[current].inert = true;
+    slides[current].setAttribute("aria-hidden", "true");
+    pages[current].removeAttribute("aria-current");
+    current = index;
+    slides[current].inert = false;
+    slides[current].removeAttribute("aria-hidden");
+    pages[current].setAttribute("aria-current", "true");
+    previous.setAttribute("aria-disabled", String(current === 0));
+    next.setAttribute("aria-disabled", String(current === slides.length - 1));
+    track.style.setProperty("--announcement-offset", `${-current * 100}%`);
+    status.textContent = `${pages[current].getAttribute("aria-label")}，第 ${current + 1} 则，共 ${slides.length} 则`;
+  }
+
+  previous.addEventListener("click", () => showAnnouncement(current - 1));
+  next.addEventListener("click", () => showAnnouncement(current + 1));
+  pages.forEach((page, index) => page.addEventListener("click", () => showAnnouncement(index)));
+  carousel.addEventListener("keydown", (event) => {
+    let index;
+    switch (event.key) {
+      case "ArrowLeft": index = current - 1; break;
+      case "ArrowRight": index = current + 1; break;
+      case "Home": index = 0; break;
+      case "End": index = slides.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    showAnnouncement(index);
+  });
+
+  carousel.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch" || !event.isPrimary || event.target.closest("button")) return;
+    swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+  });
+  carousel.addEventListener("pointercancel", () => { swipeStart = null; });
+  carousel.addEventListener("pointerup", (event) => {
+    if (event.pointerId !== swipeStart?.id) return;
+    const dx = event.clientX - swipeStart.x;
+    const dy = event.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+    showAnnouncement(current - Math.sign(dx));
+  });
 }
 
 const workTabs = [...studioWorks.querySelectorAll(".work-tabs button")];
