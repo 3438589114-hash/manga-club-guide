@@ -3,7 +3,9 @@ const column = document.querySelector("#column");
 const studioColumn = document.querySelector("#studio-column");
 const studioWorks = studioColumn.querySelector(".studio-works");
 const studioHeading = studioColumn.querySelector(".column-heading");
+const studioJoinContent = [studioHeading, studioWorks];
 const studioJoin = document.querySelector("#studio-join");
+const studioJoinBack = studioJoin.querySelector(".back");
 const joinLink = studioHeading.querySelector(".studio-join-link");
 const joinFrost = document.querySelector(".studio-join-transition");
 const constructionView = document.querySelector("#construction-view");
@@ -12,6 +14,8 @@ const constructionImage = constructionView.querySelector("img");
 const shell = document.querySelector(".shell");
 const backdrop = document.querySelector(".site-backdrop");
 const studioLoading = document.querySelector(".studio-loading");
+const loadingTrack = studioLoading.querySelector(".loading-runner-track");
+const loadingPercentage = loadingTrack.querySelector(".loading-percentage");
 const workPlayer = document.querySelector("#work-player");
 const workVideo = workPlayer.querySelector("video");
 const playerStatus = workPlayer.querySelector(".player-status");
@@ -20,8 +24,10 @@ const cards = [...departments.children];
 const homeCard = cards[0];
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const routeWipeDuration = 660;
+const studioLoadingDuration = 1100;
+const studioChargeDuration = 950;
 const coverWipeDuration = 480;
-const coverSpacing = 640;
+const coverSpacing = coverWipeDuration / 2;
 let primary = homeCard;
 let selected = null;
 let lastDepartment = null;
@@ -29,8 +35,10 @@ let introTimeout;
 let pendingEntry = null;
 let activeRouteWipe = null;
 let studioLoadingTimeout;
+let studioLoadingFrame;
 let activeWorkStream = null;
 let joinTransition = null;
+let joinPanelMotion = null;
 
 function finishIntro() {
   window.clearTimeout(introTimeout);
@@ -73,7 +81,7 @@ function animateCover(slide, index) {
   line.setAttribute("y1", slopesDown ? "0" : "100");
   line.setAttribute("y2", slopesDown ? "100" : "0");
   sweep.append(line);
-  backdrop.append(sweep);
+  slide.after(sweep);
   const start = fromRight ? 100 : -100;
   sweep.animate([start, -start].map((x) => ({
     opacity: 1,
@@ -110,6 +118,7 @@ async function playIntro() {
 
 function hideStudioLoading() {
   window.clearTimeout(studioLoadingTimeout);
+  window.cancelAnimationFrame(studioLoadingFrame);
   studioLoading.hidden = true;
   studioLoading.classList.remove("is-wiping");
   shell.inert = false;
@@ -120,19 +129,41 @@ function showStudioWorks() {
   studioWorks.classList.add("is-entering");
 }
 
+function setStudioLoadingProgress(percentage) {
+  const label = `${percentage}%`;
+  loadingTrack.style.setProperty("--loading-progress", label);
+  loadingPercentage.textContent = label;
+}
+
 function playStudioLoading(title, withWipe) {
+  const delay = withWipe ? routeWipeDuration : 0;
+  const startsAt = performance.now() + delay;
+  let displayedPercentage = 0;
+  setStudioLoadingProgress(0);
   studioLoading.classList.toggle("is-wiping", withWipe);
   studioLoading.hidden = false;
   shell.inert = true;
   studioLoading.focus({ preventScroll: true });
 
+  function updateProgress(timestamp) {
+    const fraction = Math.max(0, Math.min(1, (timestamp - startsAt) / studioChargeDuration));
+    const percentage = Math.floor(fraction * 100);
+    if (percentage !== displayedPercentage) {
+      setStudioLoadingProgress(percentage);
+      displayedPercentage = percentage;
+    }
+    if (percentage < 100) studioLoadingFrame = window.requestAnimationFrame(updateProgress);
+  }
+  studioLoadingFrame = window.requestAnimationFrame(updateProgress);
+
   studioLoadingTimeout = window.setTimeout(() => {
+    setStudioLoadingProgress(100);
     clearRouteWipe();
     if (reduceMotion.matches) showStudioWorks();
     else startRouteWipe(studioLoading, false, showStudioWorks);
     hideStudioLoading();
     title.focus();
-  }, 1100 + (withWipe ? routeWipeDuration : 0));
+  }, studioLoadingDuration + delay);
 }
 
 function clearRouteWipe() {
@@ -164,7 +195,11 @@ function startRouteWipe(previousView, reverse = false, onComplete) {
   });
 
   // Freeze animated elements in the outgoing view at their current positions.
-  const snapshotSelector = ".department, .prop, .software, .studio-works h2, .work-list > li, .studio-join, .studio-join > *";
+  const snapshotSelector = [
+    ".department, .prop, .software",
+    ".column-heading, .studio-works, .studio-works h2, .work-list > li",
+    ".studio-join, .studio-join > *"
+  ].join(", ");
   const snapshot = frozenView.querySelectorAll(snapshotSelector);
   previousView.querySelectorAll(snapshotSelector).forEach((element, index) => {
     const style = getComputedStyle(element);
@@ -286,36 +321,105 @@ for (const card of cards) {
 function setJoinFrost(visible) {
   const previous = joinTransition;
   joinTransition = null;
-  previous?.animation.cancel();
+  for (const animation of previous?.animations ?? []) animation.cancel();
+  for (const section of studioJoinContent) section.inert = false;
   joinFrost.hidden = !visible;
   joinFrost.classList.toggle("is-background", visible);
 }
 
-function sweepJoinFrost(reverse = false) {
-  joinFrost.hidden = false;
-  joinFrost.classList.remove("is-background");
-  const frames = [
-    { maskPosition: "0% 0%", backdropFilter: "blur(3px)" },
-    { maskPosition: "0% 100%", backdropFilter: "blur(20px)" }
-  ];
-  const animation = joinFrost.animate(reverse ? frames.reverse() : frames, {
-    duration: 620, easing: "ease-in-out", fill: "forwards"
-  });
-  const transition = { animation, reverse };
+async function sweepJoinFrost(reverse = false) {
+  setJoinFrost(reverse);
+  const transition = { animations: [], reverse };
   joinTransition = transition;
-  animation.finished.then(() => {
-    if (joinTransition !== transition) return;
-    if (reverse) setJoinFrost(false);
-    else location.hash = joinLink.hash;
-  }, () => {
+
+  try {
+    if (!reverse) {
+      for (const section of studioJoinContent) {
+        section.inert = true;
+        transition.animations.push(section.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 300, easing: "ease-in-out", fill: "forwards"
+        }));
+      }
+      await Promise.all(transition.animations.map((animation) => animation.finished));
+      if (joinTransition !== transition) return;
+    }
+
+    joinFrost.hidden = false;
+    joinFrost.classList.remove("is-background");
+    const frames = [
+      { maskPosition: "0% 0%", backdropFilter: "blur(3px)" },
+      { maskPosition: "0% 100%", backdropFilter: "blur(20px)" }
+    ];
+    const sweep = joinFrost.animate(reverse ? frames.reverse() : frames, {
+      duration: 620, easing: "ease-in-out", fill: "forwards"
+    });
+    transition.animations.push(sweep);
+    await sweep.finished;
+  } catch {
     if (joinTransition === transition) setJoinFrost(!studioJoin.hidden);
-  });
+    return;
+  }
+
+  if (joinTransition !== transition) return;
+  if (reverse) setJoinFrost(false);
+  else location.hash = joinLink.hash;
 }
 
 joinLink.addEventListener("click", (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || reduceMotion.matches) return;
   event.preventDefault();
   if (!joinTransition) sweepJoinFrost();
+});
+
+function clearJoinPanelMotion() {
+  const previous = joinPanelMotion;
+  joinPanelMotion = null;
+  for (const animation of previous?.animations ?? []) animation.cancel();
+}
+
+function playJoinPanel() {
+  if (reduceMotion.matches) return;
+
+  // The sitter moves with the card. The other items enter in sequence.
+  const content = [...studioJoin.children].filter((element) => !element.classList.contains("studio-join-sitter"));
+  const cardDuration = 550;
+  const contentDuration = 490;
+  const stagger = 85;
+  const totalDuration = Math.max(cardDuration, contentDuration + (content.length - 1) * stagger);
+  const easing = "cubic-bezier(.22,.72,.32,1)";
+  const frames = [
+    { opacity: 0, translate: "0 -25px", easing },
+    { opacity: 1, translate: "0 4px", offset: .72, easing },
+    { opacity: 1, translate: "none" }
+  ];
+  const animations = [studioJoin, ...content].map((element, index) => {
+    const duration = index === 0 ? cardDuration : contentDuration;
+    const delay = Math.max(0, index - 1) * stagger;
+    // A shared end time preserves the reversed stagger and allows an early return click.
+    const animation = element.animate(frames, { duration, delay, endDelay: totalDuration - duration - delay, fill: "both" });
+    animation.updatePlaybackRate(1.25);
+    return animation;
+  });
+  joinPanelMotion = { animations, leaving: false };
+}
+
+studioJoinBack.addEventListener("click", async (event) => {
+  const motion = joinPanelMotion;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || reduceMotion.matches || !motion) return;
+  event.preventDefault();
+  if (motion.leaving) return;
+
+  motion.leaving = true;
+  for (const animation of motion.animations) {
+    animation.reverse();
+    animation.updatePlaybackRate(-1);
+  }
+  try {
+    await Promise.all(motion.animations.map((animation) => animation.finished));
+  } catch {
+    return;
+  }
+  if (joinPanelMotion === motion && location.hash === joinLink.hash) location.hash = studioJoinBack.hash;
 });
 
 function showRoute(moveFocus) {
@@ -330,6 +434,7 @@ function showRoute(moveFocus) {
   pendingEntry = null;
   clearRouteWipe();
   if (withWipe) startRouteWipe(studioLoading.hidden ? shell : studioLoading, returning);
+  clearJoinPanelMotion();
   if (leavingJoinForStudio && !reduceMotion.matches) sweepJoinFrost(true);
   else setJoinFrost(joining);
   if (!studioLoading.hidden) hideStudioLoading();
@@ -351,6 +456,7 @@ function showRoute(moveFocus) {
     finishIntro();
     if (joining) {
       document.title = "工作室 QQ 群 · 漫研社";
+      playJoinPanel();
       if (moveFocus) document.querySelector("#studio-join-title").focus({ preventScroll: true });
       window.scrollTo(0, 0);
       return;
@@ -385,9 +491,10 @@ function showPlayerStatus(message) {
 }
 
 for (const work of studioColumn.querySelectorAll(".work-card")) {
-  work.addEventListener("click", () => {
+  const play = work.querySelector(".work-open");
+  play.addEventListener("click", () => {
     const origin = workPlayer.querySelector(".player-origin");
-    origin.href = work.dataset.origin;
+    origin.href = work.querySelector(".work-source").href;
     workPlayer.querySelector("#player-title").textContent = work.querySelector(".work-title").textContent;
     playerStatus.hidden = true;
     workVideo.poster = work.querySelector("img").src;
@@ -400,10 +507,10 @@ for (const work of studioColumn.querySelectorAll(".work-card")) {
       stream.on(window.Hls.Events.ERROR, (_, data) => {
         if (data.fatal && activeWorkStream === stream) showPlayerStatus("暂时无法播放这部作品。");
       });
-      stream.loadSource(work.dataset.video);
+      stream.loadSource(play.dataset.video);
       stream.attachMedia(workVideo);
     } else if (workVideo.canPlayType("application/vnd.apple.mpegurl")) {
-      workVideo.src = work.dataset.video;
+      workVideo.src = play.dataset.video;
     } else {
       showPlayerStatus("当前浏览器可以通过下方链接观看。");
       return;
@@ -437,10 +544,11 @@ reduceMotion.addEventListener("change", (event) => {
   if (event.matches) {
     finishIntro();
     clearRouteWipe();
+    if (joinPanelMotion?.leaving && location.hash === joinLink.hash) location.hash = studioJoinBack.hash;
+    clearJoinPanelMotion();
     if (joinTransition) {
-      const enterJoin = !joinTransition.reverse;
-      setJoinFrost(!studioJoin.hidden);
-      if (enterJoin) location.hash = joinLink.hash;
+      if (joinTransition.reverse) setJoinFrost(false);
+      else location.hash = joinLink.hash;
     }
     if (!column.hidden && !studioColumn.hidden && studioLoading.hidden && studioJoin.hidden) showStudioWorks();
   }
