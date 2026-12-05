@@ -19,6 +19,7 @@ const loadingPercentage = loadingTrack.querySelector(".loading-percentage");
 const workPlayer = document.querySelector("#work-player");
 const workVideo = workPlayer.querySelector("video");
 const playerStatus = workPlayer.querySelector(".player-status");
+const artworkViewer = document.querySelector("#artwork-viewer");
 const departments = document.querySelector(".departments");
 const cards = [...departments.children];
 const homeCard = cards[0];
@@ -197,7 +198,7 @@ function startRouteWipe(previousView, reverse = false, onComplete) {
   // Freeze animated elements in the outgoing view at their current positions.
   const snapshotSelector = [
     ".department, .prop, .software",
-    ".column-heading, .studio-works, .studio-works h2, .work-list > li",
+    ".column-heading, .studio-works, .studio-works h2, .work-tabs, .work-list > li",
     ".studio-join, .studio-join > *"
   ].join(", ");
   const snapshot = frozenView.querySelectorAll(snapshotSelector);
@@ -438,7 +439,10 @@ function showRoute(moveFocus) {
   if (leavingJoinForStudio && !reduceMotion.matches) sweepJoinFrost(true);
   else setJoinFrost(joining);
   if (!studioLoading.hidden) hideStudioLoading();
-  if (department !== homeCard && workPlayer.open) workPlayer.close();
+  if (joining || department !== homeCard) {
+    if (workPlayer.open) workPlayer.close();
+    if (artworkViewer.open) artworkViewer.close();
+  }
   studioWorks.classList.remove("is-entering");
   studioWorks.classList.toggle("is-waiting", entering && department === homeCard);
 
@@ -484,14 +488,57 @@ function showRoute(moveFocus) {
   if (moveFocus) lastDepartment?.focus({ preventScroll: true });
 }
 
+const workTabs = [...studioWorks.querySelectorAll(".work-tabs button")];
+
+function selectWorkTab(activeTab) {
+  for (const tab of workTabs) {
+    const selected = tab === activeTab;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+  }
+}
+
+for (const [index, tab] of workTabs.entries()) {
+  tab.addEventListener("click", () => selectWorkTab(tab));
+  tab.addEventListener("keydown", (event) => {
+    const last = workTabs.length - 1;
+    let next;
+    switch (event.key) {
+      case "ArrowRight": next = index === last ? 0 : index + 1; break;
+      case "ArrowLeft": next = index === 0 ? last : index - 1; break;
+      case "Home": next = 0; break;
+      case "End": next = last; break;
+      default: return;
+    }
+    event.preventDefault();
+    selectWorkTab(workTabs[next]);
+    workTabs[next].focus();
+  });
+}
+
+for (const artwork of studioWorks.querySelectorAll(".work-artwork .work-open")) {
+  artwork.addEventListener("click", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const title = document.getElementById(artwork.getAttribute("aria-labelledby")).textContent;
+    const image = artworkViewer.querySelector(".artwork-image");
+    image.alt = title;
+    image.src = artwork.href;
+    artworkViewer.querySelector("h2").textContent = title;
+    artworkViewer.querySelector(".player-origin").href = artwork.href;
+    artworkViewer.showModal();
+  });
+}
+
 function showPlayerStatus(message) {
   if (!workPlayer.open) return;
   playerStatus.textContent = message;
   playerStatus.hidden = false;
 }
 
-for (const work of studioColumn.querySelectorAll(".work-card")) {
-  const play = work.querySelector(".work-open");
+for (const play of studioWorks.querySelectorAll(".work-open[data-video]")) {
+  const work = play.closest(".work-card");
   play.addEventListener("click", () => {
     const origin = workPlayer.querySelector(".player-origin");
     origin.href = work.querySelector(".work-source").href;

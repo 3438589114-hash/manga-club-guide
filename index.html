@@ -11,9 +11,9 @@
       document.documentElement.classList.add("intro-pending");
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=club-profile-link">
+  <link rel="stylesheet" href="style.css?v=work-categories">
   <script src="assets/vendor/hls-1.7.4.min.js" defer></script>
-  <script src="guide.js?v=overlapping-opening" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
+  <script src="guide.js?v=work-categories" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
 </head>
 <body>
   <div class="site-backdrop" aria-hidden="true">
@@ -138,29 +138,57 @@
           </a>
         </div>
         <section class="studio-works" aria-labelledby="studio-works-title">
-          <h2 id="studio-works-title">历代作品</h2>
-          <ul class="work-list">
-            <li class="work-card">
-              <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="transparent-summer-title"
-                data-video="assets/works/transparent-summer/index.m3u8">
-                <span class="work-cover">
-                  <img src="assets/works/transparent-summer.webp" width="864" height="540" alt="" loading="lazy" decoding="async">
-                  <span class="work-play" aria-hidden="true"></span>
-                  <span class="work-duration">1:59</span>
-                </span>
-              </button>
-              <div class="work-copy">
-                <h3 class="work-title" id="transparent-summer-title">透明的夏天 永不散场</h3>
-                <p class="work-meta">蔷薇宴静止系 MEP · 1080p</p>
-                <div class="work-links">
-                  <a href="https://space.bilibili.com/27919736/" target="_blank" rel="noopener noreferrer"
-                    aria-label="作者：散沫しぶき的哔哩哔哩主页">作者 <span aria-hidden="true">↗</span></a>
-                  <a class="work-source" href="https://www.bilibili.com/video/BV1QM4y177Gc/" target="_blank" rel="noopener noreferrer"
-                    aria-label="作品：在哔哩哔哩观看《透明的夏天 永不散场》">作品 <span aria-hidden="true">↗</span></a>
+          <div class="work-section-heading">
+            <h2 id="studio-works-title">历代作品</h2>
+            <div class="work-tabs" role="tablist" aria-label="作品分类">
+              <button type="button" id="work-video-tab" role="tab" aria-selected="true" aria-controls="work-videos">视频</button>
+              <button type="button" id="work-artwork-tab" role="tab" aria-selected="false" aria-controls="work-artworks" tabindex="-1">图文</button>
+            </div>
+          </div>
+          <div id="work-videos" role="tabpanel" aria-labelledby="work-video-tab">
+            <ul class="work-list">
+              <li class="work-card">
+                <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="transparent-summer-title"
+                  data-video="assets/works/transparent-summer/index.m3u8">
+                  <span class="work-cover">
+                    <img src="assets/works/transparent-summer.webp" width="864" height="540" alt="" loading="lazy" decoding="async">
+                    <span class="work-play" aria-hidden="true"></span>
+                    <span class="work-duration">1:59</span>
+                  </span>
+                </button>
+                <div class="work-copy">
+                  <h3 class="work-title" id="transparent-summer-title">透明的夏天 永不散场</h3>
+                  <p class="work-meta">蔷薇宴静止系 MEP · 1080p</p>
+                  <div class="work-links">
+                    <a href="https://space.bilibili.com/27919736/" target="_blank" rel="noopener noreferrer"
+                      aria-label="作者：散沫しぶき的哔哩哔哩主页">作者 <span aria-hidden="true">↗</span></a>
+                    <a class="work-source" href="https://www.bilibili.com/video/BV1QM4y177Gc/" target="_blank" rel="noopener noreferrer"
+                      aria-label="作品：在哔哩哔哩观看《透明的夏天 永不散场》">作品 <span aria-hidden="true">↗</span></a>
+                  </div>
                 </div>
-              </div>
-            </li>
-          </ul>
+              </li>
+            </ul>
+          </div>
+          <div id="work-artworks" role="tabpanel" aria-labelledby="work-artwork-tab" hidden>
+            <ul class="work-list">
+              <li class="work-card work-artwork">
+                <a class="work-open" href="assets/works/xiaobai.webp" aria-haspopup="dialog"
+                  aria-labelledby="xiaobai-artwork-title" target="_blank" rel="noopener">
+                  <span class="work-cover">
+                    <img src="assets/works/xiaobai-thumb.webp" width="360" height="480" alt="" loading="lazy" decoding="async">
+                  </span>
+                </a>
+                <div class="work-copy">
+                  <h3 class="work-title" id="xiaobai-artwork-title">直到大地变成一颗酸橙</h3>
+                  <p class="work-meta" aria-hidden="true">查看大图</p>
+                  <div class="work-links">
+                    <a href="https://b23.tv/KnQeWBl" target="_blank" rel="noopener noreferrer"
+                      aria-label="作者小白的哔哩哔哩主页，账号诗诗岸岸">小白 · B 站 <span aria-hidden="true">↗</span></a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
         </section>
         <section id="studio-join" class="studio-join" aria-labelledby="studio-join-title" hidden>
           <h1 id="studio-join-title" tabindex="-1">工作室 QQ 群</h1>
@@ -196,7 +224,7 @@
       </div>
     </div>
   </div>
-  <dialog id="work-player" class="work-player" aria-labelledby="player-title">
+  <dialog id="work-player" class="work-dialog work-player" aria-labelledby="player-title">
     <div class="player-header">
       <h2 id="player-title"></h2>
       <form method="dialog"><button type="submit" class="player-close">关闭</button></form>
@@ -205,6 +233,16 @@
     <div class="player-footer">
       <p class="player-status" role="status" hidden></p>
       <a class="player-origin" target="_blank" rel="noopener noreferrer">在哔哩哔哩观看</a>
+    </div>
+  </dialog>
+  <dialog id="artwork-viewer" class="work-dialog artwork-viewer" aria-labelledby="artwork-viewer-title">
+    <div class="player-header">
+      <h2 id="artwork-viewer-title"></h2>
+      <form method="dialog"><button type="submit" class="player-close">关闭</button></form>
+    </div>
+    <img class="artwork-image" alt="">
+    <div class="player-footer">
+      <a class="player-origin" target="_blank" rel="noopener">查看原尺寸</a>
     </div>
   </dialog>
 </body>
