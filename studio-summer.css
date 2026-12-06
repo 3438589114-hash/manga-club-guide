@@ -204,7 +204,24 @@
   .studio:not(.is-primary) .studio-guide-scene { mask-image: linear-gradient(#000 14%, transparent 71%); }
 }
 @media (max-width: 680px), (hover: none) and (pointer: coarse) {
-  .studio .tools { display: none; }
+  .studio .tools { inset: auto 29px clamp(60px, 8vw, 64px) auto; }
+  .studio .software:not(.ae),
+  .studio .ae .app-label { display: none; }
+  .studio .ae {
+    --x: 0px;
+    --y: 0px;
+    --tilt: 0deg;
+    --delay: 0ms;
+    width: max-content;
+  }
+  .studio .ae .app-symbol {
+    width: 32px;
+    height: 32px;
+    border-width: 2px;
+    border-radius: 8px;
+    font-size: 1rem;
+    box-shadow: 2px 3px 0 #1b142d;
+  }
 }
 
 body:has(> .shell > .column:not([hidden], .is-construction)) > .site-backdrop::after,
