@@ -10,17 +10,13 @@
     "color:#ff69b4;font-size:14px;line-height:1.9;font-weight:bold;"
   );
 
-  /* ---------- 彩蛋 2：控制台横幅 ---------- */
-  console.log(
-    "%c✳ 漫研社 %c你按下了 F12，说明你是自己人。",
-    "background:#288fcb;color:#fff;padding:4px 10px;border-radius:6px 0 0 6px;font-weight:bold;",
-    "background:#eaf7ff;color:#288fcb;padding:4px 10px;border-radius:0 6px 6px 0;"
-  );
-  console.log(
-    "%c这里还藏着两枚彩蛋：\n  · 在页面上按 ↑↑↓↓←→←→BA\n  · 直接用键盘敲出 mygo",
-    "color:#888;line-height:1.8;"
-  );
-  console.log("%c迷子でもいい、前へ進め。", "color:#77bbdd;font-style:italic;");
+  /* ---------- 彩蛋区 ---------- */
+  const eggBadge = "background:#ff69b4;color:#fff;padding:2px 8px;border-radius:6px;font-weight:bold;";
+  const eggText = "color:#555;padding:2px 6px;line-height:1.8;";
+  console.log("%c彩蛋1%c直接用键盘敲出 mygo 四个字母，有惊喜", eggBadge, eggText);
+  console.log("%c彩蛋2%c你知道吗？工作室有对象的占八斗，白神占一石，其他人各欠二斗", eggBadge, eggText);
+  console.log("%c彩蛋3%c我们没有做手机端适配，你们看到什么全靠figma优化（误", eggBadge, eggText);
+  console.log("%c彩蛋4%c很多人误以为白神有很多妹妹，我来澄清一下，那是真的", eggBadge, eggText);
 
   /* ---------- 彩蛋 5：白神圣颜 ---------- */
   console.log("%c点击查看白神圣颜 👇", "color:#e05a8a;font-weight:bold;font-size:14px;");
@@ -112,7 +108,7 @@
 
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
 
-    /* 彩蛋 3：Konami 秘技 ↑↑↓↓←→←→BA */
+    /* 隐藏奖励：Konami 秘技 ↑↑↓↓←→←→BA（不在清单里，留给有缘人） */
     konamiIndex = key === konami[konamiIndex]
       ? konamiIndex + 1
       : (key === konami[0] ? 1 : 0);
@@ -125,7 +121,7 @@
       }
     }
 
-    /* 彩蛋 4：敲出 mygo */
+    /* 彩蛋 1：敲出 mygo */
     if (/^[a-z]$/.test(key)) {
       typed = (typed + key).slice(-4);
       if (typed === "mygo" && Date.now() > cooldown) {
