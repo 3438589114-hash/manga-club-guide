@@ -630,10 +630,9 @@ async function navigateRoute(moveFocus) {
 
   const center = { transform: "translateY(0)" };
   const below = { transform: "translateY(100%)" };
-  const above = { transform: "translateY(-100%)" };
   studioTide.hidden = false;
-  const cover = tideWave.animate([rising ? below : above, center], {
-    duration: rising ? 440 : 495,
+  const cover = tideWave.animate([below, center], {
+    duration: rising ? 660 : 740,
     easing: "cubic-bezier(.34,.11,.56,1)",
     fill: "both",
   });
@@ -643,8 +642,8 @@ async function navigateRoute(moveFocus) {
     await cover.finished;
     if (activeStudioTide !== cover || location.hash !== next) return;
     showRoute(moveFocus);
-    const reveal = tideWave.animate([center, rising ? above : below], {
-      duration: rising ? 500 : 570,
+    const reveal = tideWave.animate([center, below], {
+      duration: rising ? 750 : 850,
       easing: "cubic-bezier(.35,.05,.55,1)",
       fill: "both",
     });
