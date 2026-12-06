@@ -618,7 +618,7 @@ h1 { margin: 0; font-size: clamp(3.2rem, 6.1vw, 6rem); line-height: 1.05; letter
 }
 .construction-poster {
   position: relative;
-  width: min(100%, 1070px, max(360px, calc((100svh - 245px) * 1.79)));
+  width: min(100%, 1070px, max(360px, calc((100svh - 300px) * 2.03)));
   container-type: inline-size;
 }
 .construction-poster img {
@@ -628,16 +628,13 @@ h1 { margin: 0; font-size: clamp(3.2rem, 6.1vw, 6rem); line-height: 1.05; letter
   border-radius: 13px;
 }
 .construction-title {
-  position: absolute;
-  top: 90.5%;
-  left: 50%;
-  margin: 0;
+  margin: 16px 0 0;
   color: #fcf6ff;
-  font-size: clamp(.875rem, 4.2cqw, 3.25rem);
+  font-size: clamp(1.05rem, 4.2cqw, 2.4rem);
   line-height: 1;
-  letter-spacing: .1em;
+  letter-spacing: .12em;
+  text-align: center;
   white-space: nowrap;
-  transform: translate(-50%, -50%);
 }
 .construction-title:focus { outline: none; }
 .route-wipe {
