@@ -202,7 +202,9 @@
 @media (max-width: 680px) {
   .studio.is-primary .studio-guide-scene::after { inset: 13% 9% 22% 38%; }
   .studio:not(.is-primary) .studio-guide-scene { mask-image: linear-gradient(#000 14%, transparent 71%); }
-  .studio .tools { top: 60%; left: min(69%, calc(100% - 90px)); }
+}
+@media (max-width: 680px), (hover: none) and (pointer: coarse) {
+  .studio .tools { display: none; }
 }
 
 body:has(> .shell > .column:not([hidden], .is-construction)) > .site-backdrop::after,
