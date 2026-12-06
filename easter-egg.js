@@ -90,6 +90,41 @@
     }, 6000);
   }
 
+  /* ---------- 彩蛋 6：34125 彩蛋房 ---------- */
+  let digitBuffer = "";
+  let roomOpen = false;
+  function openRoom() {
+    if (roomOpen) return;
+    roomOpen = true;
+    const room = document.createElement("div");
+    room.className = "egg-room";
+    room.setAttribute("role", "dialog");
+    room.setAttribute("aria-modal", "true");
+    room.setAttribute("aria-label", "这是没做好的彩蛋房");
+    room.style.cssText =
+      "position:fixed;inset:0;z-index:100000;background:#fff;display:grid;place-items:center;";
+    const line = document.createElement("p");
+    line.textContent = "这是没做好的彩蛋房";
+    line.style.cssText = "margin:0;font-size:clamp(18px,4vw,28px);color:#222;";
+    room.append(line);
+    const onRoomKey = (event) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        close();
+      }
+    };
+    const close = () => {
+      room.remove();
+      roomOpen = false;
+      document.documentElement.style.overflow = "";
+      removeEventListener("keydown", onRoomKey, true);
+    };
+    addEventListener("keydown", onRoomKey, true);
+    room.addEventListener("click", close);
+    document.documentElement.style.overflow = "hidden";
+    document.body.append(room);
+  }
+
   /* ---------- 键盘监听 ---------- */
   const konami = [
     "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown",
@@ -100,6 +135,7 @@
   let cooldown = 0;
 
   addEventListener("keydown", (event) => {
+    if (roomOpen) return;
     const target = event.target;
     if (
       target instanceof HTMLElement &&
@@ -118,6 +154,16 @@
         cooldown = Date.now() + 3000;
         toast("🌟 隐藏应援模式 · 启动！", "——为什么要演奏春日影！");
         starRain(["✳", "★", "🎬", "✦"]);
+      }
+    }
+
+    /* 彩蛋 6：敲出 34125 进入彩蛋房 */
+    if (/^[0-9]$/.test(key)) {
+      digitBuffer = (digitBuffer + key).slice(-5);
+      if (digitBuffer === "34125") {
+        digitBuffer = "";
+        openRoom();
+        return;
       }
     }
 
