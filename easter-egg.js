@@ -4,6 +4,12 @@
 
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
+  /* ---------- 彩蛋 1：开场白（粉色） ---------- */
+  console.log(
+    "%c哇哦，你居然打开了源代码\n你是新人吗？看来你对我们漫研社很感兴趣呢，考虑加入吗？\n还是说，你只是不小心按到了ctrl+u？\n无论如何，恭喜你发现彩蛋区\n往下滑动查看更多",
+    "color:#ff69b4;font-size:14px;line-height:1.9;font-weight:bold;"
+  );
+
   /* ---------- 彩蛋 2：控制台横幅 ---------- */
   console.log(
     "%c✳ 漫研社 %c你按下了 F12，说明你是自己人。",
