@@ -767,7 +767,10 @@ for (const play of studioWorks.querySelectorAll(".work-open[data-video]")) {
   const work = play.closest(".work-card");
   play.addEventListener("click", () => {
     const origin = workPlayer.querySelector(".player-origin");
-    origin.href = work.querySelector(".work-source").href;
+    const source = work.querySelector(".work-source");
+    origin.hidden = !source;
+    if (source) origin.href = source.href;
+    else origin.removeAttribute("href");
     workPlayer.querySelector("#player-title").textContent = work.querySelector(".work-title").textContent;
     playerStatus.hidden = true;
     workVideo.poster = work.querySelector("img").src;
@@ -785,7 +788,7 @@ for (const play of studioWorks.querySelectorAll(".work-open[data-video]")) {
     } else if (workVideo.canPlayType("application/vnd.apple.mpegurl")) {
       workVideo.src = play.dataset.video;
     } else {
-      showPlayerStatus("当前浏览器可以通过下方链接观看。");
+      showPlayerStatus(source ? "当前浏览器可以通过下方链接观看。" : "当前浏览器暂不支持站内播放。");
       return;
     }
 
