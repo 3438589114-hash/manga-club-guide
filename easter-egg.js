@@ -1,0 +1,129 @@
+/* ✳ 漫研社彩蛋脚本 —— 给会看源码、会按 F12、会乱敲键盘的你。 */
+(() => {
+  "use strict";
+
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* ---------- 彩蛋 2：控制台横幅 ---------- */
+  console.log(
+    "%c✳ 漫研社 %c你按下了 F12，说明你是自己人。",
+    "background:#288fcb;color:#fff;padding:4px 10px;border-radius:6px 0 0 6px;font-weight:bold;",
+    "background:#eaf7ff;color:#288fcb;padding:4px 10px;border-radius:0 6px 6px 0;"
+  );
+  console.log(
+    "%c这里还藏着两枚彩蛋：\n  · 在页面上按 ↑↑↓↓←→←→BA\n  · 直接用键盘敲出 mygo",
+    "color:#888;line-height:1.8;"
+  );
+  console.log("%c迷子でもいい、前へ進め。", "color:#77bbdd;font-style:italic;");
+
+  /* ---------- 通用：气泡提示 ---------- */
+  let toastTimer = 0;
+  function toast(text, sub) {
+    document.querySelector(".egg-toast")?.remove();
+    clearTimeout(toastTimer);
+    const box = document.createElement("div");
+    box.className = "egg-toast";
+    box.setAttribute("role", "status");
+    box.style.cssText =
+      "position:fixed;left:50%;bottom:8vh;transform:translateX(-50%);z-index:9999;" +
+      "max-width:86vw;padding:14px 22px;border-radius:14px;text-align:center;" +
+      "background:rgba(20,40,60,.92);color:#fff;font-size:17px;line-height:1.6;" +
+      "box-shadow:0 8px 30px rgba(0,0,0,.25);pointer-events:none;" +
+      "opacity:0;transition:opacity .3s ease,transform .3s ease;";
+    const main = document.createElement("div");
+    main.textContent = text;
+    main.style.fontWeight = "bold";
+    box.append(main);
+    if (sub) {
+      const small = document.createElement("div");
+      small.textContent = sub;
+      small.style.cssText = "font-size:13px;opacity:.75;margin-top:2px;";
+      box.append(small);
+    }
+    document.body.append(box);
+    requestAnimationFrame(() => {
+      box.style.opacity = "1";
+      box.style.transform = "translateX(-50%) translateY(-6px)";
+    });
+    toastTimer = setTimeout(() => {
+      box.style.opacity = "0";
+      setTimeout(() => box.remove(), 350);
+    }, 2600);
+  }
+
+  /* ---------- 通用：星星雨 ---------- */
+  let raining = false;
+  function starRain(symbols) {
+    if (raining || reduceMotion.matches) return;
+    raining = true;
+    const style = document.createElement("style");
+    style.textContent =
+      "@keyframes egg-fall{from{transform:translateY(-8vh) rotate(0deg);opacity:1}" +
+      "to{transform:translateY(108vh) rotate(340deg);opacity:.15}}";
+    const layer = document.createElement("div");
+    layer.setAttribute("aria-hidden", "true");
+    layer.style.cssText =
+      "position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden;";
+    for (let i = 0; i < 30; i++) {
+      const s = document.createElement("span");
+      s.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      const size = 14 + Math.random() * 22;
+      s.style.cssText =
+        `position:absolute;top:0;left:${Math.random() * 100}vw;font-size:${size}px;` +
+        `color:hsl(${190 + Math.random() * 40},80%,${55 + Math.random() * 20}%);` +
+        `animation:egg-fall ${2.4 + Math.random() * 2}s linear ${Math.random() * 1.2}s forwards;` +
+        "opacity:0;";
+      layer.append(s);
+    }
+    document.head.append(style);
+    document.body.append(layer);
+    setTimeout(() => {
+      layer.remove();
+      style.remove();
+      raining = false;
+    }, 6000);
+  }
+
+  /* ---------- 键盘监听 ---------- */
+  const konami = [
+    "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown",
+    "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a",
+  ];
+  let konamiIndex = 0;
+  let typed = "";
+  let cooldown = 0;
+
+  addEventListener("keydown", (event) => {
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName))
+    ) return;
+
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+
+    /* 彩蛋 3：Konami 秘技 ↑↑↓↓←→←→BA */
+    konamiIndex = key === konami[konamiIndex]
+      ? konamiIndex + 1
+      : (key === konami[0] ? 1 : 0);
+    if (konamiIndex === konami.length) {
+      konamiIndex = 0;
+      if (Date.now() > cooldown) {
+        cooldown = Date.now() + 3000;
+        toast("🌟 隐藏应援模式 · 启动！", "——为什么要演奏春日影！");
+        starRain(["✳", "★", "🎬", "✦"]);
+      }
+    }
+
+    /* 彩蛋 4：敲出 mygo */
+    if (/^[a-z]$/.test(key)) {
+      typed = (typed + key).slice(-4);
+      if (typed === "mygo" && Date.now() > cooldown) {
+        cooldown = Date.now() + 3000;
+        typed = "";
+        toast("It's MyGO!!!!!", "迷子でもいい、前へ進め。");
+        starRain(["!", "✳", "★"]);
+      }
+    }
+  });
+})();
