@@ -69,15 +69,21 @@
   --sticker-width: clamp(86px, 12vw, 148px);
 }
 .studio.is-primary .studio-guide-scene .studio-stars { --sticker-width: clamp(56px, 8vw, 105px); }
-.studio.is-primary .studio-guide-scene::after {
+.studio-guide-character {
   position: absolute;
-  inset: 17% 14% 24% 35%;
-  content: "";
-  background: url("assets/studio-summer/announcement-sea.webp") center / contain no-repeat;
-  filter: drop-shadow(0 5px 9px #173c5863);
+  z-index: -1;
+  display: none;
+  bottom: 0;
+  left: 50%;
+  width: min(42%, 232px);
+  height: auto;
+  pointer-events: none;
+  transform-origin: 28% bottom;
+  filter: drop-shadow(0 4px 7px #173c5850);
   transition: transform 340ms ease, opacity 340ms ease;
 }
-.studio.is-selected .studio-guide-scene::after { transform: translate(8%, -15%) scale(.78); opacity: .75; }
+.studio.is-primary .studio-guide-character { display: block; }
+.studio.is-selected .studio-guide-character { transform: scale(.78); opacity: .86; }
 .studio-logo {
   display: block;
   height: auto;
@@ -200,10 +206,10 @@
 }
 
 @media (max-width: 680px) {
-  .studio.is-primary .studio-guide-scene::after { inset: 13% 9% 22% 38%; }
   .studio:not(.is-primary) .studio-guide-scene { mask-image: linear-gradient(#000 14%, transparent 71%); }
 }
 @media (max-width: 680px), (hover: none) and (pointer: coarse) {
+  .studio-guide-character { left: 47%; width: min(32%, 166px); }
   .studio .tools { inset: auto 29px clamp(60px, 8vw, 64px) auto; }
   .studio .software:not(.ae),
   .studio .ae .app-label { display: none; }
@@ -222,6 +228,9 @@
     font-size: 1rem;
     box-shadow: 2px 3px 0 #1b142d;
   }
+}
+@media (max-width: 340px) {
+  .studio-guide-character { left: 43.5%; width: 26%; }
 }
 
 body:has(> .shell > .column:not([hidden], .is-construction)) > .site-backdrop::after,
