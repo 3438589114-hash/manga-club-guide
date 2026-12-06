@@ -9,6 +9,7 @@
   background: #11101c;
 }
 *, *::before, *::after { box-sizing: border-box; }
+html { scrollbar-gutter: stable; }
 body {
   min-width: 280px;
   min-height: 100vh;
@@ -268,7 +269,7 @@ h1 { margin: 0; font-size: clamp(3.2rem, 6.1vw, 6rem); line-height: 1.05; letter
   white-space: nowrap;
 }
 .column { padding-top: 36px; }
-.column-nav { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.column-nav { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; }
 .back {
   display: inline-block;
   padding: 10px 15px;
@@ -421,6 +422,7 @@ h1 { margin: 0; font-size: clamp(3.2rem, 6.1vw, 6rem); line-height: 1.05; letter
   position: relative;
   z-index: 22;
 }
+.studio-join-transition:not([hidden]) ~ .shell .studio-enter-link { opacity: 0; }
 .studio-works { margin-top: 28px; }
 .work-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .studio-works h2 { margin: 0; font-size: 1.45rem; }

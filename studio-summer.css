@@ -265,7 +265,7 @@ body:has(> .shell > .column:not([hidden], .is-construction)) > .site-backdrop::a
   color: #fff;
   box-shadow: 0 2px 0 #9dd8e7;
   white-space: nowrap;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease, opacity 300ms ease-in-out;
 }
 .column:not(.is-construction) .studio-enter-link:hover { background: #124f8d; border-color: #124f8d; }
 .studio-enter-link span { font-size: 1.35em; line-height: .8; }
