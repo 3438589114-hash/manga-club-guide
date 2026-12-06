@@ -1,4 +1,5 @@
-/* The summer template applies to the studio and its dialogs. */
+/* Summer colors used by the studio card, pages, and dialogs. */
+.department.studio,
 .column:not(.is-construction),
 .work-dialog,
 .shell:has(> .column:not([hidden], .is-construction)) {
@@ -9,6 +10,195 @@
   --summer-muted: #496781;
   --summer-line: #b9ddeb;
   --summer-frame: url("assets/studio-summer/handdrawn-frame.webp");
+}
+
+.department.studio {
+  --accent: #8ed0e6;
+  border-color: transparent;
+  border-radius: 6px;
+  background: #eef9fc url("assets/studio-summer/paper-sky.webp") center / cover;
+  color: var(--summer-navy);
+  box-shadow: 0 5px 0 #143950, 0 9px 24px #1123374f;
+}
+.department.studio::after {
+  position: absolute;
+  z-index: 0;
+  inset: -1px;
+  content: "";
+  border: 6px solid transparent;
+  border-image: var(--summer-frame) 48 36 43 42 stretch;
+  background: none;
+  clip-path: none;
+  mask-image: none;
+  pointer-events: none;
+}
+.department.studio.is-selected { box-shadow: 0 5px 0 #143950, 0 0 0 3px #a8e1ed; }
+.department.studio:focus-visible { outline-color: #b1ecf5; }
+@media (hover: hover) {
+  .department.studio:hover { box-shadow: 0 5px 0 #143950, 0 0 0 2px #a8e1ed; }
+  .department.studio.is-selected:hover { box-shadow: 0 5px 0 #143950, 0 0 0 3px #a8e1ed; }
+}
+.studio-guide-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 2px 2px 7%;
+  background: url("assets/studio-summer/coast.webp") 52% 60% / cover no-repeat;
+  mask-image: linear-gradient(#000 47%, #000e 66%, transparent 97%);
+  pointer-events: none;
+}
+.studio-decoration {
+  position: absolute;
+  left: var(--sticker-x);
+  top: var(--sticker-y);
+  width: var(--sticker-width);
+  height: auto;
+  translate: calc(-1 * var(--sticker-x)) calc(-1 * var(--sticker-y));
+}
+.studio-guide-scene .studio-postage {
+  --sticker-x: 6%;
+  --sticker-y: 7%;
+  --sticker-width: 34%;
+}
+.studio-guide-scene .studio-stars {
+  --sticker-x: 12%;
+  --sticker-y: 49%;
+  --sticker-width: 27%;
+}
+.studio.is-primary .studio-guide-scene .studio-postage {
+  --sticker-x: 94%;
+  --sticker-width: clamp(86px, 12vw, 148px);
+}
+.studio.is-primary .studio-guide-scene .studio-stars { --sticker-width: clamp(56px, 8vw, 105px); }
+.studio.is-primary .studio-guide-scene::after {
+  position: absolute;
+  inset: 17% 14% 24% 35%;
+  content: "";
+  background: url("assets/studio-summer/announcement-sea.webp") center / contain no-repeat;
+  filter: drop-shadow(0 5px 9px #173c5863);
+  transition: transform 340ms ease, opacity 340ms ease;
+}
+.studio.is-selected .studio-guide-scene::after { transform: translate(8%, -15%) scale(.78); opacity: .75; }
+.studio-logo {
+  display: block;
+  height: auto;
+  padding: 7px;
+  border: 1px solid #c8e8f0;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 3px 10px #14395040;
+  pointer-events: none;
+}
+.studio-guide-logo {
+  position: absolute;
+  z-index: 1;
+  top: 7px;
+  right: 9px;
+  width: clamp(27px, 23%, 35px);
+  padding: 4px;
+  border-radius: 6px;
+  transform: rotate(-6deg);
+}
+.studio.is-primary .studio-guide-logo {
+  top: clamp(16px, 4.5%, 28px);
+  right: auto;
+  left: clamp(16px, 5%, 29px);
+  width: clamp(55px, 7vw, 100px);
+  padding: 7px;
+  border-radius: 9px;
+}
+.studio .card-title { text-shadow: 2px 3px #a8e6ef; }
+.studio .card-desc { color: var(--summer-navy); }
+.studio.is-primary .card-desc {
+  order: -1;
+  align-self: start;
+  padding: 5px 15px 6px;
+  background: url("assets/studio-summer/blue-tape.webp") center / 100% 100% no-repeat;
+  color: #fff;
+  font-weight: 800;
+}
+.studio .card-enter {
+  border: 1px solid #86c8e2;
+  border-radius: 7px;
+  background: #f7fcff;
+  color: var(--summer-navy);
+  box-shadow: 0 2px 0 #a8d6e6;
+}
+
+/* Pair the card's visible parts with their positions in the studio banner. */
+.studio-morph #guide { view-transition-name: studio-guide; }
+.studio-morph .top { view-transition-name: studio-top; }
+.studio-morph :is(.department.studio, .column-heading) { view-transition-name: studio-frame; }
+.studio-morph :is(.studio-guide-scene, .studio-banner-scene) { view-transition-name: studio-scene; }
+.studio-morph .studio-postage { view-transition-name: studio-postage; }
+.studio-morph .studio-stars { view-transition-name: studio-stars; }
+.studio-morph :is(.studio-guide-logo, .studio-banner-logo) { view-transition-name: studio-logo; }
+.studio-morph :is(.studio .card-title, #column-title) { view-transition-name: studio-title; }
+.studio-morph :is(.studio .card-desc, #column-focus) { view-transition-name: studio-focus; }
+.studio-morph .column-nav { view-transition-name: studio-nav; }
+.studio-morph .studio-profile-link { view-transition-name: studio-profile; }
+.studio-morph .studio-join-link { view-transition-name: studio-qq-link; }
+.studio-morph .studio-works { view-transition-name: studio-works; }
+
+.studio-morph::view-transition { pointer-events: none; }
+.studio-morph::view-transition-group(*) {
+  animation-duration: 540ms;
+  animation-timing-function: cubic-bezier(.25,.75,.25,1);
+}
+.studio-morph::view-transition-group(studio-frame) { z-index: 1; }
+.studio-morph::view-transition-group(studio-scene),
+.studio-morph::view-transition-group(studio-postage),
+.studio-morph::view-transition-group(studio-stars) { z-index: 2; }
+.studio-morph::view-transition-group(studio-logo),
+.studio-morph::view-transition-group(studio-title),
+.studio-morph::view-transition-group(studio-focus),
+.studio-morph::view-transition-group(studio-profile),
+.studio-morph::view-transition-group(studio-qq-link) { z-index: 3; }
+.studio-morph::view-transition-old(studio-frame),
+.studio-morph::view-transition-new(studio-frame),
+.studio-morph::view-transition-old(studio-scene),
+.studio-morph::view-transition-new(studio-scene),
+.studio-morph::view-transition-old(studio-title),
+.studio-morph::view-transition-new(studio-title),
+.studio-morph::view-transition-old(studio-focus),
+.studio-morph::view-transition-new(studio-focus) { height: 100%; }
+.studio-morph::view-transition-old(studio-guide) {
+  animation: studio-guide-out 180ms ease-out both;
+}
+.studio-morph:not(.studio-returning)::view-transition-old(studio-frame),
+.studio-morph:not(.studio-returning)::view-transition-old(studio-scene) {
+  animation: studio-guide-out 250ms ease-out both;
+}
+.studio-morph::view-transition-new(studio-nav) {
+  animation: studio-part-in 270ms cubic-bezier(.25,.75,.25,1) 190ms both;
+}
+.studio-morph::view-transition-new(studio-profile),
+.studio-morph::view-transition-new(studio-qq-link),
+.studio-morph::view-transition-new(studio-works) {
+  animation: studio-part-in 235ms cubic-bezier(.25,.75,.25,1) 285ms both;
+}
+.studio-returning::view-transition-old(studio-profile),
+.studio-returning::view-transition-old(studio-qq-link),
+.studio-returning::view-transition-old(studio-works) {
+  animation: studio-part-in 235ms cubic-bezier(.25,.75,.25,1) 20ms reverse both;
+}
+.studio-returning::view-transition-old(studio-nav) {
+  animation: studio-part-in 270ms ease-in 80ms reverse both;
+}
+.studio-returning::view-transition-new(studio-guide) {
+  animation: studio-guide-out 180ms ease-out 355ms reverse both;
+}
+@keyframes studio-guide-out {
+  to { opacity: 0; translate: 0 -7px; }
+}
+@keyframes studio-part-in {
+  from { opacity: 0; translate: 0 12px; scale: .98; }
+  to { opacity: 1; translate: none; scale: 1; }
+}
+
+@media (max-width: 680px) {
+  .studio.is-primary .studio-guide-scene::after { inset: 13% 9% 22% 38%; }
+  .studio:not(.is-primary) .studio-guide-scene { mask-image: linear-gradient(#000 14%, transparent 71%); }
+  .studio .tools { top: 60%; left: min(69%, calc(100% - 90px)); }
 }
 
 body:has(> .shell > .column:not([hidden], .is-construction)) > .site-backdrop::after,
@@ -81,8 +271,7 @@ body:has(> .shell > .column:not([hidden], .is-construction)) > .site-backdrop::a
   color: var(--summer-navy);
   box-shadow: 0 10px 32px #1e65871c;
 }
-.column-heading::before {
-  content: "";
+.studio-banner-scene {
   position: absolute;
   z-index: -2;
   inset: 4px 6px 5px;
@@ -94,16 +283,25 @@ body:has(> .shell > .column:not([hidden], .is-construction)) > .site-backdrop::a
   position: absolute;
   z-index: -1;
   inset: 0;
-  background:
-    url("assets/studio-summer/summer-stars.webp") 51% 16% / clamp(53px, 8vw, 110px) auto no-repeat,
-    url("assets/studio-summer/stamps.webp") right 3% top 6% / clamp(79px, 14vw, 151px) auto no-repeat;
   pointer-events: none;
+}
+.studio-stickers .studio-postage {
+  --sticker-x: 97%;
+  --sticker-y: 6%;
+  --sticker-width: clamp(79px, 14vw, 151px);
+}
+.studio-stickers .studio-stars {
+  --sticker-x: 51%;
+  --sticker-y: 16%;
+  --sticker-width: clamp(53px, 8vw, 110px);
 }
 .studio-heading-identity {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   justify-items: start;
-  gap: 12px;
+  gap: 12px clamp(13px, 2.3vw, 26px);
 }
+.studio-banner-logo { grid-row: 1 / span 2; width: clamp(63px, 8vw, 109px); }
 .column-heading p {
   width: fit-content;
   margin: 0 0 10px;
@@ -581,7 +779,7 @@ body:has(> .shell > .column:not([hidden], .is-construction)) > .studio-join-tran
   filter: drop-shadow(0 1px 2px #4586a625);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .shell:has(> .column:not([hidden], .is-construction) .studio-works:not([hidden], .is-waiting)) {
+  .shell:has(> .column:not([hidden], .is-construction) .studio-works:not([hidden])) {
     min-height: calc(100svh + clamp(155px, 25svh, 260px));
   }
 }
@@ -609,14 +807,22 @@ body:has(> .shell > .column:not([hidden], .is-construction)) > .studio-join-tran
   .announcement-pager button::before { height: 6px; }
   .announcement-arrow { top: 44%; }
   .column-heading { min-height: 170px; padding: 15px; margin-top: 18px; }
-  .column-heading::before {
+  .studio-heading-identity { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .studio-banner-logo { grid-row: auto; width: 57px; padding: 5px; }
+  .studio-banner-scene {
     background-size: auto 100%;
     background-position: 76px center;
     mask-image: linear-gradient(90deg, transparent 31%, #000 78%);
   }
-  .studio-stickers {
-    background-position: 54% 13%, right 4% top 7%;
-    background-size: 45px auto, clamp(55px, 19vw, 84px) auto;
+  .studio-stickers .studio-postage {
+    --sticker-x: 96%;
+    --sticker-y: 7%;
+    --sticker-width: clamp(55px, 19vw, 84px);
+  }
+  .studio-stickers .studio-stars {
+    --sticker-x: 54%;
+    --sticker-y: 13%;
+    --sticker-width: 45px;
   }
   .column-heading p { padding-inline: 13px; font-size: .75rem; }
   .column-heading h1 { font-size: clamp(2.15rem, 11vw, 3.95rem); }

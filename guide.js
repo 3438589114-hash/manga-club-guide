@@ -22,9 +22,6 @@ const constructionDepartment = document.querySelector("#construction-department"
 const constructionImage = constructionView.querySelector("img");
 const shell = document.querySelector(".shell");
 const backdrop = document.querySelector(".site-backdrop");
-const studioLoading = document.querySelector(".studio-loading");
-const loadingTrack = studioLoading.querySelector(".loading-runner-track");
-const loadingPercentage = loadingTrack.querySelector(".loading-percentage");
 const workPlayer = document.querySelector("#work-player");
 const workVideo = workPlayer.querySelector("video");
 const playerStatus = workPlayer.querySelector(".player-status");
@@ -34,8 +31,6 @@ const cards = [...departments.children];
 const homeCard = cards[0];
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const routeWipeDuration = 660;
-const studioLoadingDuration = 1100;
-const studioChargeDuration = 950;
 const coverWipeDuration = 480;
 const coverSpacing = coverWipeDuration / 2;
 const workStickers = [
@@ -69,8 +64,7 @@ let lastDepartment = null;
 let introTimeout;
 let pendingEntry = null;
 let activeRouteWipe = null;
-let studioLoadingTimeout;
-let studioLoadingFrame;
+let studioTransition = null;
 let activeWorkStream = null;
 let lastWorkStickers;
 let joinTransition = null;
@@ -153,62 +147,12 @@ async function playIntro() {
   }
 }
 
-function hideStudioLoading() {
-  window.clearTimeout(studioLoadingTimeout);
-  window.cancelAnimationFrame(studioLoadingFrame);
-  studioLoading.hidden = true;
-  studioLoading.classList.remove("is-wiping");
-  shell.inert = false;
-}
-
-function showStudioWorks() {
-  studioWorks.classList.remove("is-waiting");
-  studioWorks.classList.add("is-entering");
-}
-
-function setStudioLoadingProgress(percentage) {
-  const label = `${percentage}%`;
-  loadingTrack.style.setProperty("--loading-progress", label);
-  loadingPercentage.textContent = label;
-}
-
-function playStudioLoading(title, withWipe) {
-  const delay = withWipe ? routeWipeDuration : 0;
-  const startsAt = performance.now() + delay;
-  let displayedPercentage = 0;
-  setStudioLoadingProgress(0);
-  studioLoading.classList.toggle("is-wiping", withWipe);
-  studioLoading.hidden = false;
-  shell.inert = true;
-  studioLoading.focus({ preventScroll: true });
-
-  function updateProgress(timestamp) {
-    const fraction = Math.max(0, Math.min(1, (timestamp - startsAt) / studioChargeDuration));
-    const percentage = Math.floor(fraction * 100);
-    if (percentage !== displayedPercentage) {
-      setStudioLoadingProgress(percentage);
-      displayedPercentage = percentage;
-    }
-    if (percentage < 100) studioLoadingFrame = window.requestAnimationFrame(updateProgress);
-  }
-  studioLoadingFrame = window.requestAnimationFrame(updateProgress);
-
-  studioLoadingTimeout = window.setTimeout(() => {
-    setStudioLoadingProgress(100);
-    clearRouteWipe();
-    if (reduceMotion.matches) showStudioWorks();
-    else startRouteWipe(studioLoading, false, showStudioWorks);
-    hideStudioLoading();
-    title.focus();
-  }, studioLoadingDuration + delay);
-}
-
 function clearRouteWipe() {
   activeRouteWipe?.remove();
   activeRouteWipe = null;
 }
 
-function startRouteWipe(previousView, reverse = false, onComplete) {
+function startRouteWipe(previousView, reverse) {
   const layer = document.createElement("div");
   layer.className = "route-wipe";
   layer.setAttribute("aria-hidden", "true");
@@ -233,7 +177,7 @@ function startRouteWipe(previousView, reverse = false, onComplete) {
 
   // Freeze animated elements in the outgoing view at their current positions.
   const snapshotSelector = [
-    ".department, .prop, .software",
+    ".department, .software",
     ".column-heading, .studio-works, .studio-works h2, .work-tabs, .work-list > li",
     ".studio-join, .studio-join > *"
   ].join(", ");
@@ -262,9 +206,7 @@ function startRouteWipe(previousView, reverse = false, onComplete) {
   const wipe = outgoing.animate([{ clipPath: "inset(0)" }, { clipPath: clipped }], timing);
   divider.animate(linePositions.map((left) => ({ left })), timing);
   function finishWipe() {
-    if (activeRouteWipe !== layer) return;
-    clearRouteWipe();
-    onComplete?.();
+    if (activeRouteWipe === layer) clearRouteWipe();
   }
   wipe.finished.then(finishWipe, finishWipe);
 }
@@ -573,20 +515,19 @@ function showRoute(moveFocus) {
   const entering = Boolean(department && pendingEntry === department);
   const returning = !department && !column.hidden;
   const studioWasVisible = !column.hidden && !studioColumn.hidden && !studioWorks.hidden;
-  const withWipe = !reduceMotion.matches && (returning || (entering && !guide.hidden));
+  const withWipe = !reduceMotion.matches &&
+    ((returning && !studioWasVisible) || (underConstruction && entering && !guide.hidden));
   pendingEntry = null;
   clearRouteWipe();
-  if (withWipe) startRouteWipe(studioLoading.hidden ? shell : studioLoading, returning);
+  if (withWipe) startRouteWipe(shell, returning);
   clearJoinPanelMotion();
   if (leavingJoinForStudio && !reduceMotion.matches) sweepJoinFrost(true);
   else setJoinFrost(joining);
-  if (!studioLoading.hidden) hideStudioLoading();
   if (!studioLanding) {
     if (workPlayer.open) workPlayer.close();
     if (artworkViewer.open) artworkViewer.close();
   }
-  studioWorks.classList.remove("is-entering");
-  studioWorks.classList.toggle("is-waiting", entering && department === homeCard);
+  studioWorks.classList.toggle("is-entering", studioLanding && !entering);
 
   guide.hidden = Boolean(department);
   column.hidden = !department;
@@ -629,16 +570,38 @@ function showRoute(moveFocus) {
     title.textContent = department.dataset.name;
     document.querySelector("#column-focus").textContent = department.dataset.focus;
     column.style.setProperty("--column-color", getComputedStyle(department).getPropertyValue("--accent"));
-    if (entering) playStudioLoading(title, withWipe);
-    else {
-      showStudioWorks();
-      if (moveFocus) (leavingInterior ? studioEnter : title).focus();
-    }
+    if (entering) window.scrollTo({ top: 0, behavior: "instant" });
+    if (moveFocus) (leavingInterior ? studioEnter : title).focus({ preventScroll: entering });
     return;
   }
 
   document.title = "选择部门 · 漫研社";
-  if (moveFocus) lastDepartment?.focus({ preventScroll: true });
+  if (moveFocus) (studioWasVisible ? homeCard : lastDepartment)?.focus({ preventScroll: true });
+}
+
+function clearStudioTransition() {
+  const previous = studioTransition;
+  studioTransition = null;
+  previous?.skipTransition();
+  document.documentElement.classList.remove("studio-morph", "studio-returning");
+}
+
+function morphStudio(next, moveFocus, returning) {
+  clearRouteWipe();
+  const root = document.documentElement;
+  root.classList.add("studio-morph");
+  root.classList.toggle("studio-returning", returning);
+  const transition = document.startViewTransition(() => {
+    if (studioTransition === transition && location.hash === next) showRoute(moveFocus);
+  });
+  studioTransition = transition;
+  const finish = () => {
+    if (studioTransition === transition) {
+      studioTransition = null;
+      root.classList.remove("studio-morph", "studio-returning");
+    }
+  };
+  transition.finished.then(finish, finish);
 }
 
 function clearStudioTide() {
@@ -648,9 +611,17 @@ function clearStudioTide() {
 }
 
 async function navigateRoute(moveFocus) {
+  if (studioTransition) clearStudioTransition();
   clearStudioTide();
   const next = location.hash;
-  const rising = next === studioEnter.hash && !column.hidden && !studioWorks.hidden;
+  const studioVisible = !column.hidden && !studioWorks.hidden;
+  const enteringStudio = next === homeCard.hash && pendingEntry === homeCard && !guide.hidden;
+  const returningToGuide = !next && studioVisible;
+  if ((enteringStudio || returningToGuide) && !reduceMotion.matches && document.startViewTransition) {
+    morphStudio(next, moveFocus, returningToGuide);
+    return;
+  }
+  const rising = next === studioEnter.hash && studioVisible;
   const receding = !studioInterior.hidden && (next === homeCard.hash || next === "#manga");
   if (reduceMotion.matches || (!rising && !receding)) {
     showRoute(moveFocus);
@@ -846,6 +817,10 @@ reduceMotion.addEventListener("change", (event) => {
   if (event.matches) {
     finishIntro();
     clearRouteWipe();
+    if (studioTransition) {
+      clearStudioTransition();
+      showRoute(true);
+    }
     if (joinPanelMotion?.leaving && location.hash === joinLink.hash) location.hash = studioJoinBack.hash;
     clearJoinPanelMotion();
     if (joinTransition) {
@@ -853,7 +828,6 @@ reduceMotion.addEventListener("change", (event) => {
       else location.hash = joinLink.hash;
     }
     if (activeStudioTide) navigateRoute(true);
-    if (!column.hidden && !studioWorks.hidden && studioLoading.hidden) showStudioWorks();
   }
 });
 document.querySelector(".brand").addEventListener("click", () => selectDepartment(null));

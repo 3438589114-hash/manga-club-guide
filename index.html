@@ -11,11 +11,11 @@
       document.documentElement.classList.add("intro-pending");
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=work-categories">
-  <link rel="stylesheet" href="studio-summer.css?v=studio-announcements">
+  <link rel="stylesheet" href="style.css?v=studio-opening">
+  <link rel="stylesheet" href="studio-summer.css?v=studio-decorations">
   <script src="assets/vendor/hls-1.7.4.min.js" defer></script>
-  <script src="guide.js?v=studio-announcements" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
-  <script src="studio-stickers.js?v=studio-tide" defer></script>
+  <script src="guide.js?v=studio-round-trip" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
+  <script src="studio-stickers.js?v=studio-opening" defer></script>
 </head>
 <body>
   <div class="site-backdrop" aria-hidden="true">
@@ -67,33 +67,10 @@
   </div>
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
-      <filter id="loading-sprite-matte" color-interpolation-filters="sRGB">
-        <feFlood flood-color="#f2f2f2" result="matte-color"/>
-        <feBlend in="SourceGraphic" in2="matte-color" mode="difference"/>
-        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  42 42 42 0 0" result="sprite-alpha"/>
-        <feComposite in="SourceGraphic" in2="sprite-alpha" operator="in"/>
-      </filter>
       <filter id="studio-sprite-matte" color-interpolation-filters="sRGB">
         <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  8 -4 -4 0 1.8" result="sprite-alpha"/>
         <feComposite in="SourceGraphic" in2="sprite-alpha" operator="in"/>
       </filter>
-      <symbol id="edit-timeline" viewBox="0 0 100 100">
-        <g stroke="#171322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="8" y="18" width="84" height="64" rx="9" fill="#fff0fb"/>
-          <path d="M8 31h84M9 59h82" fill="none"/>
-          <circle cx="18" cy="25" r="1.5" fill="#171322" stroke="none"/>
-          <circle cx="24" cy="25" r="1.5" fill="#171322" stroke="none"/>
-          <circle cx="30" cy="25" r="1.5" fill="#171322" stroke="none"/>
-          <rect x="16" y="37" width="32" height="16" rx="3" fill="#8cdef8" stroke-width="2.5"/>
-          <path d="m29 40 9 5-9 5z" fill="#171322" stroke="none"/>
-          <path d="m55 46 5-5 5 8 5-11 5 9 5-4 4 3" fill="none" stroke-width="2.5"/>
-          <rect x="16" y="64" width="29" height="6" rx="2" fill="#b69aff" stroke="none"/>
-          <rect x="47" y="64" width="21" height="6" rx="2" fill="#ff73bb" stroke="none"/>
-          <rect x="70" y="64" width="14" height="6" rx="2" fill="#80dcef" stroke="none"/>
-          <rect x="26" y="72" width="38" height="5" rx="2" fill="#ffbd86" stroke="none"/>
-          <path d="M56 61v16" stroke-width="2"/>
-        </g>
-      </symbol>
     </defs>
   </svg>
   <div class="shell">
@@ -111,9 +88,11 @@
       </div>
       <nav class="departments" aria-label="部门专栏">
         <a class="department studio is-primary" href="#studio" data-name="工作室" data-focus="MAD / MEP 制作">
-          <span class="illustration" aria-hidden="true">
-            <svg class="prop" viewBox="0 0 100 100"><use href="#edit-timeline"></use></svg>
+          <span class="studio-guide-scene" aria-hidden="true">
+            <img class="studio-decoration studio-postage" src="assets/studio-summer/stamps.webp" width="264" height="140" alt="" draggable="false">
+            <img class="studio-decoration studio-stars" src="assets/studio-summer/summer-stars.webp" width="280" height="218" alt="" draggable="false">
           </span>
+          <img class="studio-logo studio-guide-logo" src="assets/studio-summer/studio-logo.webp" width="360" height="354" alt="" draggable="false">
           <span class="card-copy"><span class="card-title">工作室</span><span class="card-desc">MAD / MEP <span class="studio-task">制作</span></span></span>
           <span class="card-enter" hidden>再点进入专栏</span>
           <span class="tools" aria-hidden="true">
@@ -157,8 +136,13 @@
       </div>
       <div id="studio-column">
         <div class="column-heading">
-          <span class="studio-stickers" aria-hidden="true"></span>
+          <span class="studio-banner-scene" aria-hidden="true"></span>
+          <span class="studio-stickers" aria-hidden="true">
+            <img class="studio-decoration studio-postage" src="assets/studio-summer/stamps.webp" width="264" height="140" alt="" draggable="false">
+            <img class="studio-decoration studio-stars" src="assets/studio-summer/summer-stars.webp" width="280" height="218" alt="" draggable="false">
+          </span>
           <div class="studio-heading-identity">
+            <img class="studio-logo studio-banner-logo" src="assets/studio-summer/studio-logo.webp" width="360" height="354" alt="KING STUDIO" draggable="false">
             <div>
               <p id="column-focus"></p>
               <h1 id="column-title" tabindex="-1"></h1>
@@ -297,21 +281,6 @@
         </div>
       </div>
     </main>
-  </div>
-  <div class="studio-loading" tabindex="-1" aria-label="正在进入工作室" hidden>
-    <div class="loading-content">
-      <img class="loading-poster" src="assets/studio-loading.webp" alt="" width="2048" height="1152" fetchpriority="low">
-      <div class="loading-runner-track" aria-hidden="true">
-        <div class="loading-runner">
-          <picture class="loading-runner-sprite">
-            <source media="(prefers-reduced-motion: reduce)" srcset="assets/studio-runner-still.webp">
-            <img src="assets/studio-runner.webp" alt="" width="184" height="264" fetchpriority="low">
-          </picture>
-        </div>
-        <div class="loading-progress"><div class="loading-progress-fill"></div></div>
-        <p class="loading-percentage">0%</p>
-      </div>
-    </div>
   </div>
   <dialog id="work-player" class="work-dialog work-player" aria-labelledby="player-title">
     <div class="player-header">

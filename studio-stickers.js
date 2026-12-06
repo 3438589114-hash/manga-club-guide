@@ -121,8 +121,7 @@
 
   function draw(now) {
     nextFrame = null;
-    const studioOpen = !studioInterior.hidden
-      || (!worksPanel.hidden && !worksPanel.classList.contains("is-waiting"));
+    const studioOpen = !studioInterior.hidden || !worksPanel.hidden;
     background.hidden = !studioOpen;
     if (!studioOpen || document.hidden) {
       lastPaint = null;
