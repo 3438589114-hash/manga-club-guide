@@ -16,6 +16,10 @@
   );
   console.log("%c迷子でもいい、前へ進め。", "color:#77bbdd;font-style:italic;");
 
+  /* ---------- 彩蛋 5：白神圣颜 ---------- */
+  console.log("%c点击查看白神圣颜 👇", "color:#e05a8a;font-weight:bold;font-size:14px;");
+  console.log("https://www.bilibili.com/video/BV1GJ411x7h7/");
+
   /* ---------- 通用：气泡提示 ---------- */
   let toastTimer = 0;
   function toast(text, sub) {
