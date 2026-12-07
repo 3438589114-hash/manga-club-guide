@@ -160,10 +160,10 @@
       }
     }
 
-    /* 彩蛋 0：敲出 3412567（源码里彩蛋 3→4→1→2→5→6→7 的出现顺序）进入彩蛋房 */
+    /* 彩蛋 0：敲出 3675214（源码里彩蛋 3→6→7→5→2→1→4 的出现顺序）进入彩蛋房 */
     if (/^[0-9]$/.test(key)) {
       digitBuffer = (digitBuffer + key).slice(-7);
-      if (digitBuffer === "3412567") {
+      if (digitBuffer === "3675214") {
         digitBuffer = "";
         openRoom();
         return;
