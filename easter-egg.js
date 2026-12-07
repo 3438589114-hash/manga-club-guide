@@ -13,10 +13,13 @@
   /* ---------- 彩蛋区 ---------- */
   const eggBadge = "background:#ff69b4;color:#fff;padding:2px 8px;border-radius:6px;font-weight:bold;";
   const eggText = "color:#555;padding:2px 6px;line-height:1.8;";
+  console.log("%c彩蛋0%c彩蛋房密码就是源代码里彩蛋的数字顺序", eggBadge, eggText);
   console.log("%c彩蛋1%c直接用键盘敲出 mygo 四个字母，有惊喜", eggBadge, eggText);
   console.log("%c彩蛋2%c你知道吗？工作室有对象的占八斗，白神占一石，其他人各欠二斗", eggBadge, eggText);
   console.log("%c彩蛋3%c我们没有做手机端适配，你们看到什么全靠figma优化（误", eggBadge, eggText);
   console.log("%c彩蛋4%c很多人误以为白神有很多妹妹，我来澄清一下，那是真的", eggBadge, eggText);
+  console.log("%c彩蛋6%c白神是小白的第二神位，而第一神位是酒神", eggBadge, eggText);
+  console.log("%c彩蛋7%c工作室本质上是健身俱乐部", eggBadge, eggText);
 
   /* ---------- 彩蛋 5：白神圣颜 ---------- */
   console.log("%c点击查看白神圣颜 👇", "color:#e05a8a;font-weight:bold;font-size:14px;");
@@ -90,7 +93,7 @@
     }, 6000);
   }
 
-  /* ---------- 彩蛋 6：34125 彩蛋房 ---------- */
+  /* ---------- 彩蛋 0：彩蛋房 ---------- */
   let digitBuffer = "";
   let roomOpen = false;
   function openRoom() {
@@ -100,7 +103,7 @@
     room.className = "egg-room";
     room.setAttribute("role", "dialog");
     room.setAttribute("aria-modal", "true");
-    room.setAttribute("aria-label", "这是没做好的彩蛋房");
+    room.setAttribute("aria-label", "0号彩蛋");
     room.style.cssText =
       "position:fixed;inset:0;z-index:100000;background:#fff;display:grid;place-items:center;";
     const line = document.createElement("p");
@@ -157,10 +160,10 @@
       }
     }
 
-    /* 彩蛋 6：敲出 34125 进入彩蛋房 */
+    /* 彩蛋 0：敲出 3412567（源码里彩蛋 3→4→1→2→5→6→7 的出现顺序）进入彩蛋房 */
     if (/^[0-9]$/.test(key)) {
-      digitBuffer = (digitBuffer + key).slice(-5);
-      if (digitBuffer === "34125") {
+      digitBuffer = (digitBuffer + key).slice(-7);
+      if (digitBuffer === "3412567") {
         digitBuffer = "";
         openRoom();
         return;
