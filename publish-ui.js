@@ -45,7 +45,7 @@
   .pubx-row{display:flex;gap:10px}.pubx-row>div{flex:1;min-width:0}
   dialog.pubx[open]{display:flex;flex-direction:column;overflow:hidden;
     max-height:calc(100svh - 20px);max-height:calc(100dvh - 20px)}
-  .pubx-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 6px}
+  .pubx-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 6px;position:relative}
   .pubx-foot{flex:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--summer-line,#b9ddeb);
     padding-bottom:env(safe-area-inset-bottom,0px)}
   .pubx-foot .pubx-go{margin-top:0;width:100%}
@@ -242,14 +242,31 @@
       return;
     }
     if (kindAnim) { kindAnim.forEach((a) => a.cancel()); kindAnim = null; }
-    dlg.querySelectorAll("[data-g]").forEach((g) => { if (g !== oldG && g !== newG) g.classList.add("pubx-hide"); });
+    dlg.querySelectorAll("[data-g]").forEach((g) => {
+      if (g !== oldG && g !== newG) g.classList.add("pubx-hide");
+      g.style.position = g.style.top = g.style.left = g.style.right = "";
+    });
     // 内容随页签位置左右滑动：往右切旧左出新高右入，往左切反向
     const dir = Math.sign(ORDER[k] - ORDER[oldG.dataset.g]) || 1;
     const x = 28 * dir;
+    const body = dlg.querySelector(".pubx-body");
+    const h0 = dlg.getBoundingClientRect().height;
+    // 退场组脱离文档流叠在原地淡出，避免两组同时占位把弹窗顶高一下
     oldG.classList.remove("pubx-hide");
+    oldG.style.position = "absolute";
+    oldG.style.top = "0"; oldG.style.left = "0"; oldG.style.right = "0";
     const out = oldG.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: (-x) + "px 0" }], { duration: 190, easing: "ease-in", fill: "forwards" });
-    out.finished.then(() => { oldG.classList.add("pubx-hide"); out.cancel(); }).catch(() => oldG.classList.add("pubx-hide"));
+    out.finished.then(() => {
+      oldG.classList.add("pubx-hide");
+      oldG.style.position = oldG.style.top = oldG.style.left = oldG.style.right = "";
+      out.cancel();
+    }).catch(() => oldG.classList.add("pubx-hide"));
     newG.classList.remove("pubx-hide");
+    body.scrollTop = 0;
+    const h1 = dlg.getBoundingClientRect().height;
+    if (Math.abs(h1 - h0) > 1 && !moReduce.matches) {
+      dlg.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 260, easing: MO_EASE });
+    }
     const inn = newG.animate([{ opacity: 0, translate: x + "px 0" }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: MO_EASE, fill: "both" });
     inn.updatePlaybackRate(1.25);
     inn.finished.then(() => inn.cancel()).catch(() => {});
