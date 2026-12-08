@@ -14,7 +14,15 @@
   dialog.pubx{width:min(560px,calc(100% - 24px))}
   .pubx .player-header h2{font-weight:850}
   .pubx-sub{color:var(--summer-muted,#496781);font-size:.82rem;margin:2px 0 12px}
-  .pubx-tabs{margin:0 0 6px}
+  .pubx-tabs{margin:0 0 6px;position:relative}
+  .pubx-tabs .pubx-ind{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:8px;
+    background:var(--summer-deep-blue,#1962a9);pointer-events:none}
+  @media (prefers-reduced-motion: no-preference){
+    .pubx-tabs .pubx-ind{transition:left 280ms cubic-bezier(.22,.72,.32,1),width 280ms cubic-bezier(.22,.72,.32,1)}
+  }
+  .pubx-tabs button{position:relative;z-index:1;background:transparent}
+  .pubx-tabs button:hover{background:#ddf3fb66}
+  .pubx-tabs button[aria-selected="true"]{background:transparent;color:#fff}
   .pubx label{display:block;font-size:.82rem;font-weight:700;color:var(--summer-muted,#496781);margin:11px 0 4px}
   .pubx input,.pubx select,.pubx textarea{width:100%;box-sizing:border-box;padding:9px 11px;
     border:1px solid var(--summer-line,#b9ddeb);border-radius:8px;background:#fff;color:var(--summer-navy,#153b60);font:inherit;font-size:.92rem}
@@ -132,6 +140,22 @@
     <div id="pubx-msg"></div>
   </div>`;
   document.body.appendChild(dlg);
+  const tabsBox = dlg.querySelector(".pubx-tabs");
+  const ind = document.createElement("span");
+  ind.className = "pubx-ind";
+  ind.setAttribute("aria-hidden", "true");
+  tabsBox.appendChild(ind);
+  const ORDER = { artwork: 0, video: 1, ann: 2 };
+  const placeInd = (btn, anim) => {
+    if (!btn) return;
+    if (!anim) ind.style.transition = "none";
+    ind.style.left = btn.offsetLeft + "px";
+    ind.style.width = btn.offsetWidth + "px";
+    if (!anim) { void ind.offsetWidth; ind.style.transition = ""; }
+  };
+  window.addEventListener("resize", () => {
+    if (dlg.open) placeInd(dlg.querySelector('.pubx-tabs [data-k="' + KIND + '"]'), false);
+  });
   if (matchMedia("(max-width:600px)").matches) {
     const b = dlg.querySelector('[name="body"]');
     if (b) b.rows = 4;
@@ -146,6 +170,7 @@
     if (dlg.open) return;
     dlg.showModal();
     pubAnims = moEnter([dlg, dlg.querySelector(".player-header"), dlg.querySelector(".pubx-sub"), dlg.querySelector(".pubx-tabs"), dlg.querySelector(".pubx-body"), dlg.querySelector(".pubx-foot")]);
+    placeInd(dlg.querySelector('.pubx-tabs [data-k="' + KIND + '"]'), false);
   };
   const requestClose = () => {
     if (!dlg.open) return;
@@ -218,15 +243,17 @@
     }
     if (kindAnim) { kindAnim.forEach((a) => a.cancel()); kindAnim = null; }
     dlg.querySelectorAll("[data-g]").forEach((g) => { if (g !== oldG && g !== newG) g.classList.add("pubx-hide"); });
-    // 旧页签下沉淡出后隐藏，新页签工作室式升起入场，选中页签轻弹
+    // 内容随页签位置左右滑动：往右切旧左出新高右入，往左切反向
+    const dir = Math.sign(ORDER[k] - ORDER[oldG.dataset.g]) || 1;
+    const x = 28 * dir;
     oldG.classList.remove("pubx-hide");
-    const out = oldG.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 12px" }], { duration: 190, easing: "ease-in", fill: "forwards" });
+    const out = oldG.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: (-x) + "px 0" }], { duration: 190, easing: "ease-in", fill: "forwards" });
     out.finished.then(() => { oldG.classList.add("pubx-hide"); out.cancel(); }).catch(() => oldG.classList.add("pubx-hide"));
     newG.classList.remove("pubx-hide");
-    const inn = newG.animate([{ opacity: 0, translate: "0 -14px" }, { opacity: 1, translate: "0 3px", offset: .72 }, { opacity: 1, translate: "none" }], { duration: 320, easing: MO_EASE, fill: "both" });
+    const inn = newG.animate([{ opacity: 0, translate: x + "px 0" }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: MO_EASE, fill: "both" });
     inn.updatePlaybackRate(1.25);
     inn.finished.then(() => inn.cancel()).catch(() => {});
-    b.animate([{ scale: 1 }, { scale: 1.035, offset: .55 }, { scale: 1 }], { duration: 260, easing: "ease-in-out" });
+    placeInd(b, true);
     kindAnim = [out, inn];
   }));
   dlg.querySelectorAll('[data-g="video"] input,[data-g="video"] select,[data-g="video"] textarea,[data-g="ann"] input,[data-g="ann"] select,[data-g="ann"] textarea').forEach((i) => { i.disabled = true; });
