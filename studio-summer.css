@@ -526,7 +526,7 @@ body:has(> .shell > .column:not([hidden], .is-construction)) > .studio-join-tran
 .studio-join-code {
   border-color: #8ebfd5;
   border-radius: 7px;
-  background: #edf9ff;
+  background: #fff;
   color: var(--summer-muted);
 }
 .studio-join-number { color: var(--summer-navy); }
@@ -895,3 +895,7 @@ body:has(> .shell > .column:not([hidden], .is-construction)) > .studio-join-tran
   .work-artwork .work-cover { height: 151px; }
   .work-links a { min-height: 41px; }
 }
+.past-item{border:1px solid var(--summer-line);border-radius:6px;background:var(--summer-paper);padding:12px 14px;color:var(--summer-navy)}
+.past-item-title{margin:0 0 4px;font-size:1.02rem;font-weight:800;letter-spacing:-.02em}
+.past-item-dates{margin:0 0 6px;color:var(--summer-muted);font-size:.78rem;font-weight:700}
+.past-item-note{margin:0;color:var(--summer-muted);font-size:.85rem;line-height:1.55}

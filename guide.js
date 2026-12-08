@@ -680,6 +680,8 @@ async function navigateRoute(moveFocus) {
     next.setAttribute("aria-disabled", String(current === slides.length - 1));
     track.style.setProperty("--announcement-offset", `${-current * 100}%`);
     status.textContent = `${pages[current].getAttribute("aria-label")}，第 ${current + 1} 则，共 ${slides.length} 则`;
+    elapsed = 0;
+    paintCharge();
   }
 
   previous.addEventListener("click", () => showAnnouncement(current - 1));
@@ -711,6 +713,41 @@ async function navigateRoute(moveFocus) {
     if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
     showAnnouncement(current - Math.sign(dx));
   });
+
+  // 自动流动＋充能条：当前页白条 6 秒充能（白色填实虚化），充满意翻页；暂停时充能冻结
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const CHARGE_MS = 6000;
+  let autoRaf = null, lastTs = null, elapsed = 0;
+  const autoPaused = () =>
+    reduceMotion.matches ||
+    document.hidden ||
+    carousel.matches(":hover") ||
+    carousel.contains(document.activeElement) ||
+    !!document.querySelector("dialog[open]") ||
+    !carousel.offsetParent;
+  function paintCharge() {
+    const on = !reduceMotion.matches && slides.length > 1;
+    pages.forEach((p, i) => p.style.setProperty("--charge", i === current ? (on ? String(Math.min(1, elapsed / CHARGE_MS)) : "1") : "0"));
+  }
+  function autoLoop(ts) {
+    autoRaf = requestAnimationFrame(autoLoop);
+    if (lastTs === null) lastTs = ts;
+    const dt = Math.min(100, ts - lastTs);
+    lastTs = ts;
+    if (autoPaused() || slides.length < 2) return;
+    elapsed += dt;
+    if (elapsed >= CHARGE_MS) { elapsed = 0; showAnnouncement((current + 1) % slides.length); }
+    paintCharge();
+  }
+  function autoSync() {
+    const want = !reduceMotion.matches && slides.length > 1;
+    if (want && autoRaf === null) { lastTs = null; autoRaf = requestAnimationFrame(autoLoop); }
+    if (!want && autoRaf !== null) { cancelAnimationFrame(autoRaf); autoRaf = null; }
+    paintCharge();
+  }
+  reduceMotion.addEventListener("change", autoSync);
+  document.addEventListener("visibilitychange", autoSync);
+  autoSync();
 }
 
 const workTabs = [...studioWorks.querySelectorAll(".work-tabs button")];

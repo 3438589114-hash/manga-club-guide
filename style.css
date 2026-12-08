@@ -390,7 +390,7 @@ h1 { margin: 0; font-size: clamp(3.2rem, 6.1vw, 6rem); line-height: 1.05; letter
 .studio-join-code {
   display: grid;
   place-items: center;
-  width: min(100%, 195px);
+  width: min(100%, 260px);
   aspect-ratio: 1;
   margin: 22px auto 16px;
   padding: 12px;
@@ -709,3 +709,5 @@ h1 { margin: 0; font-size: clamp(3.2rem, 6.1vw, 6rem); line-height: 1.05; letter
   *, *::before, *::after { transition: none !important; }
   .studio.show-tools .software { animation: none; }
 }
+
+.studio-join-code img { display: block; width: 100%; height: auto; }

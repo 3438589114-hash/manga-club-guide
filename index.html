@@ -20,11 +20,14 @@
     }
   </script>
   <link rel="stylesheet" href="style.css?v=join-ui-align">
-  <link rel="stylesheet" href="studio-summer.css?v=enter-fade">
+  <link rel="stylesheet" href="studio-summer.css?v=join-qr">
   <script src="assets/vendor/hls-1.7.4.min.js" defer></script>
-  <script src="guide.js?v=tide-updown-both" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
+  <script src="guide.js?v=ann-charge" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
   <script src="studio-stickers.js?v=studio-opening" defer></script>
   <script src="easter-egg.js?v=9" defer></script>
+  <script src="pub-date.js?v=3" defer></script>
+  <script src="publish-ui.js?v=16" defer></script>
+  <script src="ann-ui.js?v=3" defer></script>
 </head>
 <body>
   <div class="site-backdrop" aria-hidden="true">
@@ -178,6 +181,7 @@
             </div>
           </div>
           <div id="work-videos" role="tabpanel" aria-labelledby="work-video-tab">
+            <!--PUB:VIDEOS-START-->
             <ul class="work-list">
               <li class="work-card">
                 <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="transparent-summer-title"
@@ -392,8 +396,10 @@
                 </div>
               </li>
             </ul>
+            <!--PUB:VIDEOS-END-->
           </div>
           <div id="work-artworks" role="tabpanel" aria-labelledby="work-artwork-tab" hidden>
+            <!--PUB:ARTWORKS-START-->
             <ul class="work-list">
               <li class="work-card work-artwork">
                 <a class="work-open" href="assets/works/shiroko-rider.webp" aria-haspopup="dialog"
@@ -485,14 +491,14 @@
                 </div>
               </li>
             </ul>
+            <!--PUB:ARTWORKS-END-->
           </div>
         </section>
         <!-- 彩蛋2：你知道吗？工作室有对象的占八斗，白神占一石，其他人各欠二斗 -->
         <section id="studio-join" class="studio-join" aria-labelledby="studio-join-title" hidden>
           <h1 id="studio-join-title" tabindex="-1">工作室 QQ 群</h1>
-          <div class="studio-join-code">QQ群二维码占位符</div>
-          <p class="studio-join-number">QQ群号 <strong>占位符</strong></p>
-          <a class="back" href="#studio">返回工作室</a>
+          <div class="studio-join-code"><img src="assets/qq-group-qr.webp" alt="2026漫研社工作室 QQ 群二维码" width="592" height="592"></div>
+                    <a class="back" href="#studio">返回工作室</a>
           <picture class="studio-sprite studio-join-sitter" aria-hidden="true">
             <source media="(prefers-reduced-motion: reduce)" srcset="assets/studio-sit-still.webp">
             <img src="assets/studio-sit.webp?v=continuous" alt="" width="204" height="239" loading="lazy">
@@ -501,40 +507,37 @@
         <section id="studio-interior" class="studio-interior" aria-labelledby="studio-interior-title" hidden>
           <h1 id="studio-interior-title" tabindex="-1">工作室公告</h1>
           <div class="announcement-carousel" role="region" aria-roledescription="轮播" aria-label="公告横幅">
-            <div class="announcement-track" id="announcement-track">
-              <article class="announcement-slide announcement-slide--sea" aria-labelledby="announcement-sea-title">
+              <!-- 彩蛋1：直接用键盘敲出 mygo 四个字母，有惊喜 -->
+            <div class="announcement-track" id="announcement-track"><!--PUB:ANN-START-->
+              <article class="announcement-slide announcement-slide--news" aria-labelledby="announcement-sea-title" data-ann="{&quot;slug&quot;: &quot;sea&quot;, &quot;title&quot;: &quot;这是在正在进行（时限内）的公告&quot;, &quot;label&quot;: &quot;公告占位&quot;, &quot;dates&quot;: &quot;长期&quot;, &quot;note&quot;: &quot;&quot;, &quot;body&quot;: &quot;正文占位：公告正文写在这里，支持换行。\n成员点击轮播大卡或往期纸片即可查看本内容。&quot;, &quot;art&quot;: &quot;assets/studio-summer/announcement-sea.webp&quot;}" role="button" tabindex="0" aria-haspopup="dialog">
                 <img class="announcement-art" src="assets/studio-summer/announcement-sea.webp" alt="" loading="lazy" decoding="async" draggable="false">
                 <div class="announcement-copy">
-                  <p class="announcement-label">公告占位</p>
-                  <h2 id="announcement-sea-title">夏日公告</h2>
-                  <p class="announcement-note">主视觉与公告摘要放在这里</p>
+                  <h2 id="announcement-sea-title">这是在正在进行（时限内）的公告</h2>
+                  <p class="announcement-more">查看正文 ↗</p>
                 </div>
               </article>
-              <article class="announcement-slide announcement-slide--event" aria-labelledby="announcement-event-title" aria-hidden="true" inert>
+              <article class="announcement-slide announcement-slide--news" aria-labelledby="announcement-event-title" aria-hidden="true" inert data-ann="{&quot;slug&quot;: &quot;event&quot;, &quot;title&quot;: &quot;这是在正在进行（时限内）的公告&quot;, &quot;label&quot;: &quot;公告占位&quot;, &quot;dates&quot;: &quot;长期&quot;, &quot;note&quot;: &quot;&quot;, &quot;body&quot;: &quot;正文占位：公告正文写在这里，支持换行。\n成员点击轮播大卡或往期纸片即可查看本内容。&quot;, &quot;art&quot;: &quot;assets/studio-summer/studio-construction.webp&quot;}" role="button" tabindex="0" aria-haspopup="dialog">
                 <img class="announcement-art" src="assets/studio-summer/studio-construction.webp" alt="" width="1024" height="504" loading="lazy" decoding="async" draggable="false">
                 <div class="announcement-copy">
-                  <p class="announcement-label">公告占位</p>
-                  <h2 id="announcement-event-title">活动预告</h2>
-                  <p class="announcement-note">此处填写活动时间与详情</p>
+                  <h2 id="announcement-event-title">这是在正在进行（时限内）的公告</h2>
+                  <p class="announcement-more">查看正文 ↗</p>
                 </div>
               </article>
-              <!-- 彩蛋1：直接用键盘敲出 mygo 四个字母，有惊喜 -->
-              <article class="announcement-slide announcement-slide--work" aria-labelledby="announcement-work-title" aria-hidden="true" inert>
+              <article class="announcement-slide announcement-slide--news" aria-labelledby="announcement-work-title" aria-hidden="true" inert data-ann="{&quot;slug&quot;: &quot;work&quot;, &quot;title&quot;: &quot;这是在正在进行（时限内）的公告&quot;, &quot;label&quot;: &quot;公告占位&quot;, &quot;dates&quot;: &quot;长期&quot;, &quot;note&quot;: &quot;&quot;, &quot;body&quot;: &quot;正文占位：公告正文写在这里，支持换行。\n成员点击轮播大卡或往期纸片即可查看本内容。&quot;, &quot;art&quot;: &quot;assets/studio-summer/announcement-work.webp&quot;}" role="button" tabindex="0" aria-haspopup="dialog">
                 <img class="announcement-art" src="assets/studio-summer/announcement-work.webp" alt="" loading="lazy" decoding="async" draggable="false">
                 <div class="announcement-copy">
-                  <p class="announcement-label">公告占位</p>
-                  <h2 id="announcement-work-title">作品更新</h2>
-                  <p class="announcement-note">此处放入新作封面与介绍</p>
+                  <h2 id="announcement-work-title">这是在正在进行（时限内）的公告</h2>
+                  <p class="announcement-more">查看正文 ↗</p>
                 </div>
               </article>
-              <article class="announcement-slide announcement-slide--news" aria-labelledby="announcement-news-title" aria-hidden="true" inert>
+              <article class="announcement-slide announcement-slide--news" aria-labelledby="announcement-news-title" aria-hidden="true" inert data-ann="{&quot;slug&quot;: &quot;news&quot;, &quot;title&quot;: &quot;这是在正在进行（时限内）的公告&quot;, &quot;label&quot;: &quot;公告占位&quot;, &quot;dates&quot;: &quot;长期&quot;, &quot;note&quot;: &quot;&quot;, &quot;body&quot;: &quot;正文占位：公告正文写在这里，支持换行。\n成员点击轮播大卡或往期纸片即可查看本内容。&quot;, &quot;art&quot;: &quot;assets/studio-summer/announcement-news.webp&quot;}" role="button" tabindex="0" aria-haspopup="dialog">
                 <img class="announcement-art" src="assets/studio-summer/announcement-news.webp" alt="" loading="lazy" decoding="async" draggable="false">
                 <div class="announcement-copy">
-                  <p class="announcement-label">公告占位</p>
-                  <h2 id="announcement-news-title">社团动态</h2>
-                  <p class="announcement-note">此处放入近期动态</p>
+                  <h2 id="announcement-news-title">这是在正在进行（时限内）的公告</h2>
+                  <p class="announcement-more">查看正文 ↗</p>
                 </div>
               </article>
+            <!--PUB:ANN-END-->
             </div>
             <button class="announcement-arrow announcement-prev" type="button" aria-label="上一则公告" aria-controls="announcement-track" aria-disabled="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="3.6"/></svg>
@@ -542,18 +545,23 @@
             <button class="announcement-arrow announcement-next" type="button" aria-label="下一则公告" aria-controls="announcement-track" aria-disabled="false">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="3.6"/></svg>
             </button>
-            <div class="announcement-pager" role="group" aria-label="选择公告">
-              <button type="button" aria-label="夏日公告" aria-current="true"></button>
-              <button type="button" aria-label="活动预告"></button>
-              <button type="button" aria-label="作品更新"></button>
-              <button type="button" aria-label="社团动态"></button>
+            <div class="announcement-pager" role="group" aria-label="选择公告"><!--PUB:ANNPAGER-START-->
+              <button type="button" aria-label="这是在正在进行（时限内）的公告" aria-current="true"></button>
+              <button type="button" aria-label="这是在正在进行（时限内）的公告"></button>
+              <button type="button" aria-label="这是在正在进行（时限内）的公告"></button>
+              <button type="button" aria-label="这是在正在进行（时限内）的公告"></button>
+            <!--PUB:ANNPAGER-END-->
             </div>
             <p class="announcement-status" role="status"></p>
           </div>
           <!-- 往期公告预留区：默认隐藏，启用时去掉 hidden 并向列表添加条目 -->
           <section id="past-announcements" class="past-announcements" aria-labelledby="past-announcements-title" hidden>
             <h2 id="past-announcements-title" class="past-announcements-title">往期公告</h2>
-            <ul class="past-announcements-list"></ul>
+            <!--PUB:PAST-START-->
+            <ul class="past-announcements-list">
+
+            </ul>
+            <!--PUB:PAST-END-->
           </section>
         </section>
       </div>
