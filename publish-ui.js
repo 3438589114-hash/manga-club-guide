@@ -270,7 +270,6 @@
       if (!r.ok) { jmsg(j.error || "判定失败", 1); jBusy = false; return; }
       role = "member";
       joinBtn.hidden = true;
-      dlg.querySelector('[name="code"]').value = code;
       syncEntry(false);
       jBusy = false;
       const fn = jEnter; jEnter = null;
