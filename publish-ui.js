@@ -42,24 +42,8 @@
   .pubx-msg button{border:1px solid #9ed0e7;border-radius:8px;padding:5px 12px;margin-left:8px;cursor:pointer;
     background:#e9f8ff;color:var(--summer-navy,#153b60);font:inherit;font-size:.82rem;font-weight:800}
   .pubx-hide{display:none}
-  .rolex{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;
-    background:#062a3f66;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-  .rolex[hidden]{display:none}
-  .rolex-card{width:min(420px,100%);box-sizing:border-box;padding:22px 22px 20px;border-radius:16px;
-    background:linear-gradient(150deg,#fffdf6,#f1fbff 70%,#e2f4fc);border:1px solid #b9ddeb;
-    box-shadow:0 18px 44px #062a3f4d;text-align:center}
-  .rolex-card h2{margin:0 0 4px;font-size:1.25rem;font-weight:850;color:#153b60}
-  .rolex-sub{margin:0 0 16px;font-size:.84rem;color:#496781}
-  .rolex-btns{display:flex;gap:12px}
-  .rolex-btns button{flex:1;min-height:48px;cursor:pointer;font:inherit;font-weight:850;font-size:1rem;
-    border-radius:12px 12px 9px 9px;-webkit-tap-highlight-color:transparent}
-  .rolex-guest{border:2px solid #81c8e6;background:#ecf9ff;color:#153b60;box-shadow:0 3px 0 #a8d6e6}
-  .rolex-guest:hover{background:#d5f2fc}
-  .rolex-member{border:2px solid #062a3f;background:linear-gradient(160deg,#c7fbf9,#73dbeb 45%,#288fcb);
-    color:#062a3f;box-shadow:0 3px 0 #06050a}
-  .rolex-member:hover{filter:brightness(1.06)}
-  .rolex-btns button:active{translate:0 2px;box-shadow:none}
-  .rolex-btns button:focus-visible{outline:3px solid var(--acid,#d8f34e);outline-offset:3px}
+  dialog.judgex{width:min(420px,calc(100% - 24px))}
+  .judgex-mid{margin:2px 0 4px}
   .studio-pub-entry{cursor:pointer;border:0;background:none;padding:0;font:inherit;view-transition-name:none}
   .studio-join-link[hidden]{display:none}
   .pubx-row{display:flex;gap:10px}.pubx-row>div{flex:1;min-width:0}
@@ -198,7 +182,7 @@
   const joinSec = document.querySelector("#studio-join");
   const joinBtn = document.querySelector(".studio-join-link");
   const isPages = location.hostname.endsWith("github.io");
-  let role = null; // null=未选 / guest / member
+  let role = "guest"; // 默认访客；判定码通过后升为 member
   const studioVisible = () => !column.hidden && !studioColumn.hidden && joinSec.hidden;
   // 发布入口：克隆试试吧的槽位与外观，仅内部人员可见
   const entry = document.createElement("button");
@@ -232,51 +216,75 @@
   new MutationObserver(syncEntry).observe(column, { attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(syncEntry).observe(studioColumn, { attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(syncEntry).observe(joinSec, { attributes: true, attributeFilter: ["hidden"] });
-  // 身份选择卡：与工作室同款出入场
-  const gate = document.createElement("div");
-  gate.className = "rolex";
-  gate.hidden = true;
-  gate.setAttribute("role", "dialog");
-  gate.setAttribute("aria-modal", "true");
-  gate.setAttribute("aria-label", "选择身份");
-  gate.innerHTML = `
-  <div class="rolex-card">
-    <h2>选择身份</h2>
-    <p class="rolex-sub">访客浏览作品与加入入口，内部人员可站内发布。</p>
-    <div class="rolex-btns">
-      <button type="button" class="rolex-guest">访客</button>
-      <button type="button" class="rolex-member">内部人员</button>
-    </div>
+  // 身份判定：工作室卡片第二次点击弹出；关闭＝访客继续，填对判定码＝内部人员进入
+  const jdlg = document.createElement("dialog");
+  jdlg.className = "work-dialog pubx judgex";
+  jdlg.setAttribute("aria-label", "身份判定");
+  jdlg.innerHTML = `
+  <div class="player-header"><h2>身份判定</h2><button type="button" class="player-close" id="judgex-close">关闭</button></div>
+  <p class="pubx-sub">填写判定码以内部人员身份进入；关闭则继续以访客浏览。</p>
+  <div class="judgex-mid">
+    <label>判定码 *</label><input name="jcode" type="password" required autocomplete="off">
+  </div>
+  <div class="pubx-foot">
+    <button type="button" class="pubx-go" id="judgex-go">判定</button>
+    <div id="judgex-msg"></div>
   </div>`;
-  document.body.appendChild(gate);
-  let gateAnims = [];
-  const pick = (r) => {
-    role = r;
-    joinBtn.hidden = r === "member";
-    const anims = gateAnims; gateAnims = [];
-    moExit(anims, () => { gate.hidden = true; document.body.style.overflow = ""; });
-    if (moReduce.matches || !anims.length) { gate.hidden = true; document.body.style.overflow = ""; }
-    syncEntry(false);
-    if (r === "member" && location.hash === "#publish") gotoPublish();
+  document.body.appendChild(jdlg);
+  let jAnims = [], jEnter = null, jBusy = false;
+  const jmsg = (t, err) => { jdlg.querySelector("#judgex-msg").innerHTML = t ? '<div class="pubx-msg' + (err ? " err" : "") + '">' + t + "</div>" : ""; };
+  const jDone = (anims, fn) => {
+    const fin = () => { if (jdlg.open) jdlg.close(); if (fn) fn(); };
+    if (moReduce.matches || !anims.length) fin();
+    else moExit(anims, fin);
   };
-  gate.querySelector(".rolex-guest").addEventListener("click", () => pick("guest"));
-  gate.querySelector(".rolex-member").addEventListener("click", () => pick("member"));
-  const showGate = () => {
-    if (isPages || !gate.hidden) return;
-    gate.hidden = false;
-    document.body.style.overflow = "hidden";
-    gateAnims = moEnter([gate.querySelector(".rolex-card"), gate.querySelector("h2"), gate.querySelector(".rolex-sub"), gate.querySelector(".rolex-btns")]);
-    gate.querySelector(".rolex-guest").focus({ preventScroll: true });
+  const openJudge = (enterFn) => {
+    jEnter = enterFn;
+    jdlg.showModal();
+    jAnims = moEnter([jdlg, jdlg.querySelector(".player-header"), jdlg.querySelector(".pubx-sub"), jdlg.querySelector(".judgex-mid"), jdlg.querySelector(".pubx-foot")]);
+    jmsg("");
+    const inp = jdlg.querySelector('[name="jcode"]');
+    inp.value = "";
+    inp.focus();
   };
-  const rootEl = document.documentElement;
-  const introActive = () => rootEl.classList.contains("intro-pending") || rootEl.classList.contains("intro-running");
-  if (!introActive()) showGate();
-  else {
-    const io = new MutationObserver(() => {
-      if (!introActive()) { io.disconnect(); showGate(); }
-    });
-    io.observe(rootEl, { attributes: true, attributeFilter: ["class"] });
-  }
+  const closeJudge = (asGuest) => {
+    if (!jdlg.open) return;
+    const fn = asGuest ? jEnter : null;
+    jEnter = null;
+    const anims = jAnims; jAnims = [];
+    jDone(anims, fn);
+  };
+  jdlg.querySelector("#judgex-close").addEventListener("click", () => closeJudge(true));
+  jdlg.addEventListener("cancel", (e) => { e.preventDefault(); closeJudge(true); });
+  jdlg.querySelector("#judgex-go").addEventListener("click", async () => {
+    if (jBusy) return;
+    const code = jdlg.querySelector('[name="jcode"]').value;
+    if (!code) { jmsg("请填写判定码", 1); return; }
+    jBusy = true;
+    jmsg("判定中…");
+    try {
+      const r = await fetch("publish/api/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+      const j = await r.json();
+      if (!r.ok) { jmsg(j.error || "判定失败", 1); jBusy = false; return; }
+      role = "member";
+      joinBtn.hidden = true;
+      dlg.querySelector('[name="code"]').value = code;
+      syncEntry(false);
+      jBusy = false;
+      const fn = jEnter; jEnter = null;
+      const anims = jAnims; jAnims = [];
+      jDone(anims, fn);
+    } catch (err) {
+      jmsg("网络错误：" + err, 1);
+      jBusy = false;
+    }
+  });
+  // 供 guide.js 在工作室卡片第二次点击时调用；返回 true 表示已接管跳转
+  window.mcRoleAsk = () => {
+    if (isPages || role === "member" || jdlg.open) return false;
+    openJudge(() => { location.hash = "#studio"; });
+    return true;
+  };
   syncEntry(true);
   const gotoPublish = () => {
     if (location.hostname.endsWith("github.io")) return;

@@ -288,6 +288,10 @@ for (const card of cards) {
     if (selected === card) {
       lastDepartment = card;
       pendingEntry = card;
+      // 工作室卡片第二次点击：先弹身份判定（接管则阻止默认跳转）
+      if (card === homeCard && window.mcRoleAsk && window.mcRoleAsk()) {
+        event.preventDefault();
+      }
       return;
     }
 
