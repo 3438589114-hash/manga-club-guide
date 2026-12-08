@@ -71,6 +71,7 @@
   .work-note{color:var(--summer-muted,#496781);font-size:.8rem;margin:2px 0 0}
   dialog.editx{width:min(480px,calc(100% - 24px))}
   .editx-foot{display:flex;gap:10px}
+  .editx-foot.pubx-hide{display:none}
   .editx-foot .pubx-go{flex:1;width:auto;margin-top:0}
   .pubx-go.danger{background:linear-gradient(#ffd9e8,#ff9ec4);color:#5c1030;
     box-shadow:inset 0 -4px #c46a8a66,0 4px #3b2135,0 6px 12px #32162938}
