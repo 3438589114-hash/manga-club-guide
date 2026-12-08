@@ -473,6 +473,9 @@
         <label>作品链接</label><input name="esource_url">
         <label>特别备注</label><textarea name="enote" rows="2"></textarea>
       </div>
+      <div data-ef="artwork" class="pubx-hide">
+        <label>署名 / 活动行</label><input name="emeta">
+      </div>
       <div data-ef="ann" class="pubx-hide">
         <div class="pubx-row">
           <div><label>角标</label><input name="emeta2"></div>
@@ -505,7 +508,7 @@
     e$("#editx-del").textContent = "删除作品";
     edlg.querySelectorAll("[data-e]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.e !== "key" && g.dataset.e !== "foot-key"));
     e$('[name="ekey"]').value = "";
-    ["etitle", "eauthor", "eauthor_url", "esource_url", "enote", "emeta2", "evariant", "enote3", "ebody", "estart", "eend"].forEach((n) => { e$('[name="' + n + '"]').value = ""; });
+    ["etitle", "eauthor", "eauthor_url", "esource_url", "enote", "emeta", "emeta2", "evariant", "enote3", "ebody", "estart", "eend"].forEach((n) => { e$('[name="' + n + '"]').value = ""; });
     emsg("");
     edlg.showModal();
     eAnims = moEnter([edlg, edlg.querySelector(".player-header"), edlg.querySelector(".pubx-sub"), edlg.querySelector(".pubx-body"), edlg.querySelector(".pubx-foot")]);
@@ -556,6 +559,7 @@
       e$('[name="eauthor_url"]').value = j.author_url || "";
       e$('[name="esource_url"]').value = j.source_url || "";
       e$('[name="enote"]').value = j.note || "";
+      e$('[name="emeta"]').value = j.meta || "";
       e$('[name="emeta2"]').value = j.meta || "";
       e$('[name="evariant"]').value = j.variant || "news";
       e$('[name="enote3"]').value = j.note || "";
@@ -589,6 +593,8 @@
       return;
     }
     if (eKind === "artwork") {
+      const m = eLi.querySelector(".work-meta");
+      if (m) m.textContent = f.meta || "";
       const eb0 = eLi.querySelector(".work-edit-btn");
       if (eb0) eb0.setAttribute("aria-label", "修改：" + f.title);
       return;
@@ -614,6 +620,7 @@
     eBusy = true; emsg("保存中…");
     const payload = { slug: eSlug, key: eKey, title: e$('[name="etitle"]').value };
     if (eKind === "video") Object.assign(payload, { author: e$('[name="eauthor"]').value, author_url: e$('[name="eauthor_url"]').value, source_url: e$('[name="esource_url"]').value, note: e$('[name="enote"]').value });
+    else if (eKind === "artwork") Object.assign(payload, { meta: e$('[name="emeta"]').value });
     else if (eKind === "ann") Object.assign(payload, { meta: e$('[name="emeta2"]').value, variant: e$('[name="evariant"]').value, note: e$('[name="enote3"]').value, body: e$('[name="ebody"]').value, start: e$('[name="estart"]').value, end: e$('[name="eend"]').value });
     try {
       const r = await fetch("publish/api/edit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
