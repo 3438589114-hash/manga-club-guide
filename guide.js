@@ -1,3 +1,14 @@
+// == 后人学习指南 ==
+// 本文件＝站点"导演"：路由、开场、部门选择、工作室 morph/潮水转场、加入页毛玻璃/爆散、
+//   公告轮播、作品页签、视频 HLS 播放器、图文查看器、角落贴纸。写操作 UI 在 publish-ui.js。
+// 路由模型：location.hash 是唯一状态源；showRoute() 是唯一落地函数（按 hash 摆 hidden/title/焦点）。
+//   navigateRoute() 决定"怎么切"：工作室进出用 View Transition(morphStudio)，公告页升降用潮水(tide)，
+//   部门进出用 route-wipe 冻结快照擦除；其余直切。hashchange → navigateRoute(true)。
+// 动效基因：缓动 cubic-bezier(.22,.72,.32,1)、stagger 85ms、1.25 倍速——publish-ui.js 的 moEnter 与此同款。
+//   所有动效尊重 prefers-reduced-motion：直切＋收尾清理（见文件尾 change 监听）。
+// 开场 intro：html.intro-pending/running 类驱动；任何点击/按键/animationend 都可提前 finishIntro()。
+// 身份桥梁：KING STUDIO 标志 600ms 内双击 → window.mcRoleAsk()（publish-ui.js 定义）弹判定码弹窗。
+// 无障碍：轮播非当前 slide inert+aria-hidden；页签/轮播支持方向键；焦点随路由移动(moveFocus)。
 const guide = document.querySelector("#guide");
 const column = document.querySelector("#column");
 const studioColumn = document.querySelector("#studio-column");
@@ -84,6 +95,7 @@ function finishIntro() {
 }
 
 function animateCover(slide, index) {
+  // 开场擦除：clip-path 五点多边形从一角展开＋一条斜向扫光线；data-from 决定方向
   const fromRight = slide.dataset.from.endsWith("right");
   const fromBottom = slide.dataset.from.startsWith("bottom");
   const corners = [
@@ -153,6 +165,8 @@ function clearRouteWipe() {
 }
 
 function startRouteWipe(previousView, reverse) {
+  // 擦除转场：克隆旧视图冻结成快照（含当前动画位置），盖在新视图上按 clip-path 擦走，
+  //   中间一条分割线同步扫过。克隆体去掉所有 id 防重复 ID。
   const layer = document.createElement("div");
   layer.className = "route-wipe";
   layer.setAttribute("aria-hidden", "true");
@@ -212,6 +226,8 @@ function startRouteWipe(previousView, reverse) {
 }
 
 function selectDepartment(card) {
+  // 部门选择＝FLIP：先量旧位置→改 DOM 顺序/类→再量新位置→用 translate/scale 动画补差；
+  //   被选卡放大脉冲，回家卡落定后 show-tools。第二次点同一卡＝pendingEntry（进入意图）。
   const focus = document.activeElement;
   const before = new Map(cards.map((item) => [item, item.getBoundingClientRect()]));
   for (const item of cards) {
@@ -307,6 +323,8 @@ function setJoinFrost(visible) {
 }
 
 async function sweepJoinFrost(reverse = false) {
+  // 加入页毛玻璃：mask-position 自下而上扫过＋backdrop blur 3→20；内容先淡出 inert。
+  //   reverse=true 用于离开：反向扫回工作室。joinTransition 令牌防并发互踩。
   setJoinFrost(reverse);
   const transition = { animations: [], reverse };
   joinTransition = transition;
@@ -383,6 +401,8 @@ function prepareJoinBurst() {
 }
 
 function animateJoinBurst(duration) {
+  // 加入页爆散：PPT 开场散落物件从中心炸开到四周；桌面按 reach 半径、手机按视口比例两套坐标，
+  //   fit() 保证不出屏；错峰 offset 制造"先后炸开"手感。
   const bounds = studioJoin.getBoundingClientRect();
   const viewportWidth = document.documentElement.clientWidth;
   const viewportHeight = window.innerHeight;
@@ -488,6 +508,7 @@ studioJoinBack.addEventListener("click", async (event) => {
 });
 
 function reshuffleWorkStickers() {
+  // 作品卡角落贴纸：随机不重样＋sessionStorage 记住上次，避免同卡连续同款；写入 --work-sticker CSS 变量
   if (!lastWorkStickers) {
     lastWorkStickers = {};
     try {
@@ -517,6 +538,8 @@ function reshuffleWorkStickers() {
 }
 
 function showRoute(moveFocus) {
+  // 路由落地唯一入口：hash→部门/工作室/加入页/公告页/施工页 的 hidden 与标题/焦点摆位。
+  //   #manga 别名回家卡；joining/inside 时部门强制 homeCard；pendingEntry 区分"选中"与"进入"。
   const route = location.hash === "#manga" ? homeCard.hash : location.hash;
   const joining = route === joinLink.hash;
   const inside = route === studioEnter.hash;
@@ -600,6 +623,7 @@ function clearStudioTransition() {
 }
 
 function morphStudio(next, moveFocus, returning) {
+  // 工作室进出：View Transition 整页 morph；studio-morph/studio-returning 类给 CSS 提供方向钩子
   clearRouteWipe();
   const root = document.documentElement;
   root.classList.add("studio-morph");
@@ -643,6 +667,7 @@ async function navigateRoute(moveFocus) {
 
   const center = { transform: "translateY(0)" };
   const below = { transform: "translateY(100%)" };
+  // 潮水转场两阶段：浪盖满屏→幕后 showRoute 换视图→浪退去露新视图；新路由可取消任一阶段
   studioTide.hidden = false;
   const cover = tideWave.animate([below, center], {
     duration: rising ? 660 : 740,
@@ -681,6 +706,7 @@ async function navigateRoute(moveFocus) {
   let swipeStart;
 
   function showAnnouncement(index) {
+    // 轮播切页：inert+aria-hidden 互换保证只有一页可交互；track 用 --announcement-offset 平移
     if (index < 0 || index >= slides.length || index === current) return;
     slides[current].inert = true;
     slides[current].setAttribute("aria-hidden", "true");
@@ -714,6 +740,7 @@ async function navigateRoute(moveFocus) {
   });
 
   carousel.addEventListener("pointerdown", (event) => {
+    // 触屏横滑翻页：位移≥45px 且横向主导才翻；按钮上的触摸不启动 swipe
     if (event.pointerType !== "touch" || !event.isPrimary || event.target.closest("button")) return;
     swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
   });
@@ -766,6 +793,7 @@ async function navigateRoute(moveFocus) {
 const workTabs = [...studioWorks.querySelectorAll(".work-tabs button")];
 
 function selectWorkTab(activeTab) {
+  // 作品页签(视频/图文)：aria-selected+tabIndex+aria-controls 面板 hidden 三件套，方向键循环
   for (const tab of workTabs) {
     const selected = tab === activeTab;
     tab.setAttribute("aria-selected", String(selected));
@@ -793,6 +821,7 @@ for (const [index, tab] of workTabs.entries()) {
 }
 
 for (const artwork of studioWorks.querySelectorAll(".work-artwork .work-open")) {
+  // 图文查看器：拦截默认跳转，改弹 dialog 看原图（保留 href 作兜底与"原图"链接）
   artwork.addEventListener("click", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
@@ -826,6 +855,8 @@ for (const play of studioWorks.querySelectorAll(".work-open[data-video]")) {
     workPlayer.showModal();
 
     if (window.Hls?.isSupported()) {
+      // HLS 播放：hls.js 优先（缓冲 25s 控内存），Safari 原生兜底，都不行给外链提示；
+      //   换片先 destroy 旧实例防多流叠加；fatal 错误才提示，非 fatal 交给 hls 自愈
       activeWorkStream?.destroy();
       const stream = new window.Hls({ maxBufferLength: 25, backBufferLength: 25 });
       activeWorkStream = stream;
@@ -852,6 +883,7 @@ workVideo.addEventListener("error", () => {
   showPlayerStatus("暂时无法播放这部作品。");
 });
 workPlayer.addEventListener("close", () => {
+  // 关播放器彻底清场：暂停+destroy HLS+摘 src+load()，防止后台继续下载吃带宽(3Mbps 小水管)
   if (workPlayer.open) return;
   workVideo.pause();
   activeWorkStream?.destroy();
@@ -860,6 +892,8 @@ workPlayer.addEventListener("close", () => {
   workVideo.load();
 });
 
+// 全局收尾：开场可被任意交互打断；Escape 回部门选择；hashchange 统一走 navigateRoute；
+// reduced-motion 开启时把所有进行中的转场立即落地到终态（防半动画卡死视图）
 document.querySelector(".interaction-hint").addEventListener("animationend", (event) => {
   if (event.animationName === "guide-enter") finishIntro();
 });

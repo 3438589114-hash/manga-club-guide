@@ -1,6 +1,21 @@
 // 漫研社站内发布 UI（工作室夏季海风视觉）：右下角"发布"按钮 → 填表 + 发布码 → 自动发布
 // 复用站点 .work-dialog / .player-header / .player-close / .work-tabs 既有样式
+//
+// == 后人学习指南 ==
+// 本文件职责：身份门(访客/成员)＋发布台(pubx)＋判定弹窗(judgex)＋作品修改/删除(editx)＋各卡"修改"按钮。
+// 与 guide.js 的分工：guide.js 管路由/工作室/轮播/播放器；本文件管"写"的一切 UI。
+//   桥梁仅一个：guide.js 在 KING STUDIO 标志双击时调 window.mcRoleAsk()（本文件定义）。
+// 身份模型：role 默认 guest；判定码通过→member（仅内存态，刷新回访客，需重新判定）。
+//   GitHub Pages 域(isPages)无后端：发布入口/修改按钮一律不出现， Pages 只作展示镜像。
+// 动效契约：moEnter/moExit 与 guide.js 同缓动 MO_EASE、同 stagger、同 1.25 倍速；
+//   所有新弹窗必须走这套出入场，保证"和工作室一个基因"。prefers-reduced-motion 时全部直切。
+// 缓存约定：改本文件后必须 bump index.html 里 publish-ui.js?v=N，否则成员浏览器吃旧缓存。
+// 字段命名坑：editx 三组表单(video/artwork/ann)字段名互不重复（enote/enote2/enote3 等），
+//   因为取值用 edlg.querySelector('[name=...]') 全弹窗搜索，重名会串组。
 (function () {
+  // 样式自注入：硬阴影+圆角+夏季海风渐变＝站点视觉基因；.pubx-hide 是全局隐藏开关。
+  // 特异性坑：.editx-foot{display:flex} 会盖掉先声明的 .pubx-hide{display:none}，
+  //   故补 .editx-foot.pubx-hide{display:none}——否则解锁前就露出保存/删除行（v27 修过的 bug）。
   const CSS = `
   .pubx-fab{position:fixed;right:14px;bottom:14px;z-index:70;cursor:pointer;
     border:1px solid #f7ebff68;border-radius:12px;padding:11px 20px;
@@ -84,6 +99,8 @@
   document.head.appendChild(st);
 
   // 出入场动效：与工作室 guide.js 同帧/同缓动/同 stagger
+  // moEnter：首元素(卡片本体)用 cardDur，其余依次 delay stagger；endDelay 补齐到统一总时长，
+  //   使 moExit 反放时保持"后进先出"的逆序 stagger。1.25 倍速＝手感更利落。
   const MO_EASE = "cubic-bezier(.22,.72,.32,1)";
   const moReduce = matchMedia("(prefers-reduced-motion: reduce)");
   const moFrames = [
@@ -109,6 +126,8 @@
     for (const a of anims) { a.effect.updateTiming({ delay: 0, endDelay: 0 }); a.reverse(); a.updatePlaybackRate(-1); }
     Promise.all(anims.map((a) => a.finished)).then(done, done);
   }
+  // 发布台弹窗：三种类型共用一个 form，靠 data-g 分组＋页签切换；非当前组 input 全部 disabled，
+  // 既防误填也防 FormData 把别组字段带提交。
   const dlg = document.createElement("dialog");
   dlg.className = "work-dialog pubx";
   dlg.setAttribute("aria-label", "站内发布台");
@@ -164,6 +183,7 @@
   ind.setAttribute("aria-hidden", "true");
   tabsBox.appendChild(ind);
   const ORDER = { artwork: 0, video: 1, ann: 2 };
+  // 页签指示块：绝对定位蓝块滑到当前页签下方（left/width 过渡），resize 时瞬时重摆
   const placeInd = (btn, anim) => {
     if (!btn) return;
     if (!anim) ind.style.transition = "none";
@@ -184,6 +204,7 @@
   const $ = (s) => dlg.querySelector(s);
   const msg = (t, err) => { $("#pubx-msg").innerHTML = t ? '<div class="pubx-msg' + (err ? " err" : "") + '">' + t + "</div>" : ""; };
   $("#pubx-msg").addEventListener("click", (e) => {
+    // 发布成功消息里的"复制"按钮：复制作品密钥（ekey），剪贴板不可用时提示手记
     const b = e.target.closest("[data-copykey]");
     if (!b) return;
     const k = b.dataset.copykey;
@@ -209,10 +230,11 @@
   const studioColumn = document.querySelector("#studio-column");
   const joinSec = document.querySelector("#studio-join");
   const joinBtn = document.querySelector(".studio-join-link");
-  const isPages = location.hostname.endsWith("github.io");
+  const isPages = location.hostname.endsWith("github.io");  // Pages 镜像无后端：写操作 UI 全隐藏
   let role = "guest"; // 默认访客；判定码通过后升为 member
   const studioVisible = () => !column.hidden && !studioColumn.hidden && joinSec.hidden;
   // 发布入口：克隆试试吧的槽位与外观，仅内部人员可见
+  // 用 MutationObserver 盯三个容器的 hidden：路由切换(进/出工作室/加入页)时同步入口显隐与升降动画
   const entry = document.createElement("button");
   entry.type = "button";
   entry.className = joinBtn.className + " studio-pub-entry";
@@ -239,13 +261,14 @@
       const a = entry.animate([{ opacity: 1, translate: "none" }, { opacity: 0, translate: "0 18px" }], { duration: 260, easing: "ease-in", fill: "forwards" });
       a.finished.then(() => { entry.hidden = true; a.cancel(); }).catch(() => { entry.hidden = true; });
     }
-    if (!studioVisible() && dlg.open) { pubAnims.forEach((a) => a.cancel()); pubAnims = []; dlg.close(); }
+    if (!studioVisible() && dlg.open) { pubAnims.forEach((a) => a.cancel()); pubAnims = []; dlg.close(); }  // 离开工作室立即收发布台
     syncEditBtns();
   };
   new MutationObserver(syncEntry).observe(column, { attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(syncEntry).observe(studioColumn, { attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(syncEntry).observe(joinSec, { attributes: true, attributeFilter: ["hidden"] });
   // 身份判定：工作室卡片第二次点击弹出；关闭＝访客继续，填对判定码＝内部人员进入
+  // judgex 与 pubx 同款出入场；jEnter 保存"判定成功后要继续的进入动作"（guide.js 传入）
   const jdlg = document.createElement("dialog");
   jdlg.className = "work-dialog pubx judgex";
   jdlg.setAttribute("aria-label", "身份判定");
@@ -412,6 +435,9 @@
   });
 
   // ---- 作品修改/删除：内部人员见视频卡右上角"修改"；作品密钥或站长通用密钥解锁 ----
+  // syncEditBtns：给三类目标挂"修改"按钮——视频(data-video 取 slug)/图文(href 取 slug)/公告(data-ann JSON 取 slug)。
+  // :scope > 只认直接子级，防嵌套误挂；公告按钮 click 必须 stopPropagation+preventDefault，
+  //   否则会冒泡触发 guide.js 的公告正文弹窗。成员态变化/路由变化时统一重算显隐。
   function syncEditBtns() {
     const vis = role === "member" && !isPages;
     const shown = [];
@@ -453,6 +479,8 @@
     });
     if (shown.length && !moReduce.matches) moEnter(shown, 420, 320, 60);
   }
+  // editx 两步式：第一步只有密钥+解锁（data-e=key/foot-key）；解锁成功滑到表单步(data-e=form/foot-form)。
+  // 表单按 kind 显示对应 data-ef 组：video=作者/链接/备注；artwork=仅署名小字；ann=角标/版式/摘要/正文/日期。
   const edlg = document.createElement("dialog");
   edlg.className = "work-dialog pubx editx";
   edlg.setAttribute("aria-label", "修改作品");
@@ -574,6 +602,8 @@
     } catch (err) { emsg("网络错误：" + err, 1); eBusy = false; }
   });
   const patchCard = (f) => {
+    // 保存后就地补丁当前卡片 DOM（本人立即看见）；服务器同时 regen，其他成员刷新即见。
+    // ann 需回写 data-ann JSON（正文弹窗读它）；artwork 只 patch 标题+meta；video patch 链接/备注。
     if (!eLi) return;
     const t = eLi.querySelector(".work-title");
     if (t) t.textContent = f.title;
@@ -632,6 +662,7 @@
     } catch (err) { emsg("网络错误：" + err, 1); eBusy = false; }
   });
   e$("#editx-del").addEventListener("click", async () => {
+    // 删除二次确认：首点变"确认删除？"并 4s 自动复位；再点才真删（服务器连媒体文件一起删）
     if (eBusy || !eKey) return;
     const btn = e$("#editx-del");
     if (!eArmed) {
