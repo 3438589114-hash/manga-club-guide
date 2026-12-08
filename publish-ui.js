@@ -42,6 +42,26 @@
   .pubx-msg button{border:1px solid #9ed0e7;border-radius:8px;padding:5px 12px;margin-left:8px;cursor:pointer;
     background:#e9f8ff;color:var(--summer-navy,#153b60);font:inherit;font-size:.82rem;font-weight:800}
   .pubx-hide{display:none}
+  .rolex{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;
+    background:#062a3f66;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  .rolex[hidden]{display:none}
+  .rolex-card{width:min(420px,100%);box-sizing:border-box;padding:22px 22px 20px;border-radius:16px;
+    background:linear-gradient(150deg,#fffdf6,#f1fbff 70%,#e2f4fc);border:1px solid #b9ddeb;
+    box-shadow:0 18px 44px #062a3f4d;text-align:center}
+  .rolex-card h2{margin:0 0 4px;font-size:1.25rem;font-weight:850;color:#153b60}
+  .rolex-sub{margin:0 0 16px;font-size:.84rem;color:#496781}
+  .rolex-btns{display:flex;gap:12px}
+  .rolex-btns button{flex:1;min-height:48px;cursor:pointer;font:inherit;font-weight:850;font-size:1rem;
+    border-radius:12px 12px 9px 9px;-webkit-tap-highlight-color:transparent}
+  .rolex-guest{border:2px solid #81c8e6;background:#ecf9ff;color:#153b60;box-shadow:0 3px 0 #a8d6e6}
+  .rolex-guest:hover{background:#d5f2fc}
+  .rolex-member{border:2px solid #062a3f;background:linear-gradient(160deg,#c7fbf9,#73dbeb 45%,#288fcb);
+    color:#062a3f;box-shadow:0 3px 0 #06050a}
+  .rolex-member:hover{filter:brightness(1.06)}
+  .rolex-btns button:active{translate:0 2px;box-shadow:none}
+  .rolex-btns button:focus-visible{outline:3px solid var(--acid,#d8f34e);outline-offset:3px}
+  .studio-pub-entry{cursor:pointer;border:0;background:none;padding:0;font:inherit;view-transition-name:none}
+  .studio-join-link[hidden]{display:none}
   .pubx-row{display:flex;gap:10px}.pubx-row>div{flex:1;min-width:0}
   dialog.pubx[open]{display:flex;flex-direction:column;overflow:hidden;
     max-height:calc(100svh - 20px);max-height:calc(100dvh - 20px)}
@@ -58,13 +78,6 @@
   const st = document.createElement("style");
   st.textContent = CSS;
   document.head.appendChild(st);
-
-  const fab = document.createElement("button");
-  fab.className = "pubx-fab";
-  fab.type = "button";
-  fab.textContent = "发布";
-  fab.setAttribute("aria-label", "打开站内发布台");
-  document.body.appendChild(fab);
 
   // 出入场动效：与工作室 guide.js 同帧/同缓动/同 stagger
   const MO_EASE = "cubic-bezier(.22,.72,.32,1)";
@@ -167,7 +180,7 @@
   const msg = (t, err) => { $("#pubx-msg").innerHTML = t ? '<div class="pubx-msg' + (err ? " err" : "") + '">' + t + "</div>" : ""; };
   let pubAnims = [];
   const open = () => {
-    if (dlg.open) return;
+    if (dlg.open || role !== "member") return;
     dlg.showModal();
     pubAnims = moEnter([dlg, dlg.querySelector(".player-header"), dlg.querySelector(".pubx-sub"), dlg.querySelector(".pubx-tabs"), dlg.querySelector(".pubx-body"), dlg.querySelector(".pubx-foot")]);
     placeInd(dlg.querySelector('.pubx-tabs [data-k="' + KIND + '"]'), false);
@@ -177,46 +190,94 @@
     const anims = pubAnims; pubAnims = [];
     moExit(anims, () => { if (dlg.open) dlg.close(); });
   };
-  fab.addEventListener("click", open);
   $("#pubx-close").addEventListener("click", requestClose);
   dlg.addEventListener("cancel", (e) => { e.preventDefault(); requestClose(); });
-  // 发布按钮仅在工作室内部（含公告栏/加入子视图）显示；位置固定右下角不随页面滚动
+  // 身份门：开场动画结束后弹出；访客只见"试试吧"，内部人员只见"发布"（与试试吧同槽位）
   const column = document.querySelector("#column");
   const studioColumn = document.querySelector("#studio-column");
   const joinSec = document.querySelector("#studio-join");
-  // 加入子视图（试试吧之后）不显示发布入口
+  const joinBtn = document.querySelector(".studio-join-link");
+  const isPages = location.hostname.endsWith("github.io");
+  let role = null; // null=未选 / guest / member
   const studioVisible = () => !column.hidden && !studioColumn.hidden && joinSec.hidden;
-  let fabRise = null;
-  const syncFab = (instant) => {
-    // GitHub Pages 无后端：公众侧不显示发布入口
-    const vis = studioVisible() && !location.hostname.endsWith("github.io");
-    const was = !fab.classList.contains("pubx-hide");
+  // 发布入口：克隆试试吧的槽位与外观，仅内部人员可见
+  const entry = document.createElement("button");
+  entry.type = "button";
+  entry.className = joinBtn.className + " studio-pub-entry";
+  entry.innerHTML = joinBtn.innerHTML;
+  entry.querySelector(".studio-join-label").textContent = "发布";
+  entry.setAttribute("aria-label", "打开站内发布台");
+  entry.hidden = true;
+  joinBtn.after(entry);
+  entry.addEventListener("click", open);
+  let entryRise = null;
+  const syncEntry = (instant) => {
+    const vis = role === "member" && studioVisible() && !isPages;
+    const was = !entry.hidden;
     if (instant || moReduce.matches) {
-      if (fabRise) { fabRise.cancel(); fabRise = null; }
-      fab.classList.toggle("pubx-hide", !vis);
+      if (entryRise) { entryRise.cancel(); entryRise = null; }
+      entry.hidden = !vis;
     } else if (vis && !was) {
-      if (fabRise) { fabRise.cancel(); fabRise = null; }
-      fab.classList.remove("pubx-hide");
-      const a = fab.animate([{ opacity: 0, translate: "0 18px" }, { opacity: 1, translate: "0 -3px", offset: .72 }, { opacity: 1, translate: "none" }], { duration: 420, easing: MO_EASE, fill: "both" });
+      if (entryRise) { entryRise.cancel(); entryRise = null; }
+      entry.hidden = false;
+      const a = entry.animate([{ opacity: 0, translate: "0 18px" }, { opacity: 1, translate: "0 -3px", offset: .72 }, { opacity: 1, translate: "none" }], { duration: 420, easing: MO_EASE, fill: "both" });
       a.updatePlaybackRate(1.25);
       a.finished.then(() => a.cancel()).catch(() => {});
-    } else if (!vis && was && !fabRise) {
-      const a = fab.animate([{ opacity: 1, translate: "none" }, { opacity: 0, translate: "0 18px" }], { duration: 260, easing: "ease-in", fill: "forwards" });
-      a.finished.then(() => { fab.classList.add("pubx-hide"); a.cancel(); }).catch(() => fab.classList.add("pubx-hide"));
+    } else if (!vis && was && !entryRise) {
+      const a = entry.animate([{ opacity: 1, translate: "none" }, { opacity: 0, translate: "0 18px" }], { duration: 260, easing: "ease-in", fill: "forwards" });
+      a.finished.then(() => { entry.hidden = true; a.cancel(); }).catch(() => { entry.hidden = true; });
     }
-    if (!vis && dlg.open) { pubAnims.forEach((a) => a.cancel()); pubAnims = []; dlg.close(); }
+    if (!studioVisible() && dlg.open) { pubAnims.forEach((a) => a.cancel()); pubAnims = []; dlg.close(); }
   };
-  new MutationObserver(syncFab).observe(column, { attributes: true, attributeFilter: ["hidden"] });
-  new MutationObserver(syncFab).observe(studioColumn, { attributes: true, attributeFilter: ["hidden"] });
-  new MutationObserver(syncFab).observe(joinSec, { attributes: true, attributeFilter: ["hidden"] });
-  // 试试吧：发布按钮随毛玻璃上扫同步升起淡出（620ms 同缓动）
-  const joinBtn = document.querySelector(".studio-join-link");
-  if (joinBtn) joinBtn.addEventListener("click", () => {
-    if (moReduce.matches || fabRise || fab.classList.contains("pubx-hide")) return;
-    fabRise = fab.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 -46px" }], { duration: 620, easing: "ease-in-out", fill: "forwards" });
-    fabRise.finished.then(() => { fab.classList.add("pubx-hide"); fabRise.cancel(); fabRise = null; }).catch(() => { fab.classList.add("pubx-hide"); fabRise = null; });
-  }, true);
-  syncFab(true);
+  new MutationObserver(syncEntry).observe(column, { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(syncEntry).observe(studioColumn, { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(syncEntry).observe(joinSec, { attributes: true, attributeFilter: ["hidden"] });
+  // 身份选择卡：与工作室同款出入场
+  const gate = document.createElement("div");
+  gate.className = "rolex";
+  gate.hidden = true;
+  gate.setAttribute("role", "dialog");
+  gate.setAttribute("aria-modal", "true");
+  gate.setAttribute("aria-label", "选择身份");
+  gate.innerHTML = `
+  <div class="rolex-card">
+    <h2>选择身份</h2>
+    <p class="rolex-sub">访客浏览作品与加入入口，内部人员可站内发布。</p>
+    <div class="rolex-btns">
+      <button type="button" class="rolex-guest">访客</button>
+      <button type="button" class="rolex-member">内部人员</button>
+    </div>
+  </div>`;
+  document.body.appendChild(gate);
+  let gateAnims = [];
+  const pick = (r) => {
+    role = r;
+    joinBtn.hidden = r === "member";
+    const anims = gateAnims; gateAnims = [];
+    moExit(anims, () => { gate.hidden = true; document.body.style.overflow = ""; });
+    if (moReduce.matches || !anims.length) { gate.hidden = true; document.body.style.overflow = ""; }
+    syncEntry(false);
+    if (r === "member" && location.hash === "#publish") gotoPublish();
+  };
+  gate.querySelector(".rolex-guest").addEventListener("click", () => pick("guest"));
+  gate.querySelector(".rolex-member").addEventListener("click", () => pick("member"));
+  const showGate = () => {
+    if (isPages || !gate.hidden) return;
+    gate.hidden = false;
+    document.body.style.overflow = "hidden";
+    gateAnims = moEnter([gate.querySelector(".rolex-card"), gate.querySelector("h2"), gate.querySelector(".rolex-sub"), gate.querySelector(".rolex-btns")]);
+    gate.querySelector(".rolex-guest").focus({ preventScroll: true });
+  };
+  const rootEl = document.documentElement;
+  const introActive = () => rootEl.classList.contains("intro-pending") || rootEl.classList.contains("intro-running");
+  if (!introActive()) showGate();
+  else {
+    const io = new MutationObserver(() => {
+      if (!introActive()) { io.disconnect(); showGate(); }
+    });
+    io.observe(rootEl, { attributes: true, attributeFilter: ["class"] });
+  }
+  syncEntry(true);
   const gotoPublish = () => {
     if (location.hostname.endsWith("github.io")) return;
     if (studioVisible()) open();
