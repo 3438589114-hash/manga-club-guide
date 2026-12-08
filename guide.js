@@ -288,10 +288,6 @@ for (const card of cards) {
     if (selected === card) {
       lastDepartment = card;
       pendingEntry = card;
-      // 工作室卡片第二次点击：先弹身份判定（接管则阻止默认跳转）
-      if (card === homeCard && window.mcRoleAsk && window.mcRoleAsk()) {
-        event.preventDefault();
-      }
       return;
     }
 
@@ -354,6 +350,19 @@ joinLink.addEventListener("click", (event) => {
   if (!joinTransition) {
     prepareJoinBurst();
     sweepJoinFrost();
+  }
+});
+
+// 身份判定入口：工作室内 KING STUDIO 标志点两下（600ms 内两次点击，兼容触屏）
+const studioLogo = studioHeading.querySelector(".studio-banner-logo");
+let logoLastClick = 0;
+if (studioLogo) studioLogo.addEventListener("click", () => {
+  const now = Date.now();
+  if (now - logoLastClick < 600) {
+    logoLastClick = 0;
+    if (window.mcRoleAsk) window.mcRoleAsk();
+  } else {
+    logoLastClick = now;
   }
 });
 

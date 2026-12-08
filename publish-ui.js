@@ -45,6 +45,7 @@
   dialog.judgex{width:min(420px,calc(100% - 24px))}
   .judgex-mid{margin:2px 0 4px}
   .studio-pub-entry{cursor:pointer;border:0;background:none;padding:0;font:inherit;view-transition-name:none}
+  .studio-banner-logo{pointer-events:auto;cursor:pointer}
   .studio-join-link[hidden]{display:none}
   .pubx-row{display:flex;gap:10px}.pubx-row>div{flex:1;min-width:0}
   dialog.pubx[open]{display:flex;flex-direction:column;overflow:hidden;
@@ -85,7 +86,8 @@
   }
   function moExit(anims, done) {
     if (!anims.length || moReduce.matches) { done(); return; }
-    for (const a of anims) { a.reverse(); a.updatePlaybackRate(-1); }
+    // 反放前清掉 delay/endDelay：否则不可见的调度尾巴会让模态层多挡约0.8s点击
+    for (const a of anims) { a.effect.updateTiming({ delay: 0, endDelay: 0 }); a.reverse(); a.updatePlaybackRate(-1); }
     Promise.all(anims.map((a) => a.finished)).then(done, done);
   }
   const dlg = document.createElement("dialog");
@@ -279,10 +281,10 @@
       jBusy = false;
     }
   });
-  // 供 guide.js 在工作室卡片第二次点击时调用；返回 true 表示已接管跳转
+  // 供 guide.js 在 KING STUDIO 标志被点两下时调用；返回 true 表示已弹出判定
   window.mcRoleAsk = () => {
     if (isPages || role === "member" || jdlg.open) return false;
-    openJudge(() => { location.hash = "#studio"; });
+    openJudge(null);
     return true;
   };
   syncEntry(true);
