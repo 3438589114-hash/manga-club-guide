@@ -158,19 +158,24 @@
   // 发布按钮仅在工作室内部（含公告栏/加入子视图）显示；位置固定右下角不随页面滚动
   const column = document.querySelector("#column");
   const studioColumn = document.querySelector("#studio-column");
-  const studioVisible = () => !column.hidden && !studioColumn.hidden;
+  const joinSec = document.querySelector("#studio-join");
+  // 加入子视图（试试吧之后）不显示发布入口
+  const studioVisible = () => !column.hidden && !studioColumn.hidden && joinSec.hidden;
+  let fabRise = null;
   const syncFab = (instant) => {
     // GitHub Pages 无后端：公众侧不显示发布入口
     const vis = studioVisible() && !location.hostname.endsWith("github.io");
     const was = !fab.classList.contains("pubx-hide");
     if (instant || moReduce.matches) {
+      if (fabRise) { fabRise.cancel(); fabRise = null; }
       fab.classList.toggle("pubx-hide", !vis);
     } else if (vis && !was) {
+      if (fabRise) { fabRise.cancel(); fabRise = null; }
       fab.classList.remove("pubx-hide");
       const a = fab.animate([{ opacity: 0, translate: "0 18px" }, { opacity: 1, translate: "0 -3px", offset: .72 }, { opacity: 1, translate: "none" }], { duration: 420, easing: MO_EASE, fill: "both" });
       a.updatePlaybackRate(1.25);
       a.finished.then(() => a.cancel()).catch(() => {});
-    } else if (!vis && was) {
+    } else if (!vis && was && !fabRise) {
       const a = fab.animate([{ opacity: 1, translate: "none" }, { opacity: 0, translate: "0 18px" }], { duration: 260, easing: "ease-in", fill: "forwards" });
       a.finished.then(() => { fab.classList.add("pubx-hide"); a.cancel(); }).catch(() => fab.classList.add("pubx-hide"));
     }
@@ -178,6 +183,14 @@
   };
   new MutationObserver(syncFab).observe(column, { attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(syncFab).observe(studioColumn, { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(syncFab).observe(joinSec, { attributes: true, attributeFilter: ["hidden"] });
+  // 试试吧：发布按钮随毛玻璃上扫同步升起淡出（620ms 同缓动）
+  const joinBtn = document.querySelector(".studio-join-link");
+  if (joinBtn) joinBtn.addEventListener("click", () => {
+    if (moReduce.matches || fabRise || fab.classList.contains("pubx-hide")) return;
+    fabRise = fab.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 -46px" }], { duration: 620, easing: "ease-in-out", fill: "forwards" });
+    fabRise.finished.then(() => { fab.classList.add("pubx-hide"); fabRise.cancel(); fabRise = null; }).catch(() => { fab.classList.add("pubx-hide"); fabRise = null; });
+  }, true);
   syncFab(true);
   const gotoPublish = () => {
     if (location.hostname.endsWith("github.io")) return;
@@ -186,15 +199,35 @@
   };
   if (location.hash === "#publish") gotoPublish();
   window.addEventListener("hashchange", () => { if (location.hash === "#publish") gotoPublish(); });
+  let kindAnim = null;
   dlg.querySelectorAll(".pubx-tabs button").forEach((b) => b.addEventListener("click", () => {
-    KIND = b.dataset.k;
+    const k = b.dataset.k;
+    if (k === KIND) return;
+    const oldG = dlg.querySelector('[data-g="' + KIND + '"]');
+    const newG = dlg.querySelector('[data-g="' + k + '"]');
+    KIND = k;
     dlg.querySelectorAll(".pubx-tabs button").forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
     dlg.querySelectorAll("[data-g]").forEach((g) => {
       const on = g.dataset.g === KIND;
-      g.classList.toggle("pubx-hide", !on);
       g.querySelectorAll("input,select,textarea").forEach((i) => { i.disabled = !on; });
     });
     msg("");
+    if (moReduce.matches) {
+      dlg.querySelectorAll("[data-g]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.g !== KIND));
+      return;
+    }
+    if (kindAnim) { kindAnim.forEach((a) => a.cancel()); kindAnim = null; }
+    dlg.querySelectorAll("[data-g]").forEach((g) => { if (g !== oldG && g !== newG) g.classList.add("pubx-hide"); });
+    // 旧页签下沉淡出后隐藏，新页签工作室式升起入场，选中页签轻弹
+    oldG.classList.remove("pubx-hide");
+    const out = oldG.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 12px" }], { duration: 190, easing: "ease-in", fill: "forwards" });
+    out.finished.then(() => { oldG.classList.add("pubx-hide"); out.cancel(); }).catch(() => oldG.classList.add("pubx-hide"));
+    newG.classList.remove("pubx-hide");
+    const inn = newG.animate([{ opacity: 0, translate: "0 -14px" }, { opacity: 1, translate: "0 3px", offset: .72 }, { opacity: 1, translate: "none" }], { duration: 320, easing: MO_EASE, fill: "both" });
+    inn.updatePlaybackRate(1.25);
+    inn.finished.then(() => inn.cancel()).catch(() => {});
+    b.animate([{ scale: 1 }, { scale: 1.035, offset: .55 }, { scale: 1 }], { duration: 260, easing: "ease-in-out" });
+    kindAnim = [out, inn];
   }));
   dlg.querySelectorAll('[data-g="video"] input,[data-g="video"] select,[data-g="video"] textarea,[data-g="ann"] input,[data-g="ann"] select,[data-g="ann"] textarea').forEach((i) => { i.disabled = true; });
 
