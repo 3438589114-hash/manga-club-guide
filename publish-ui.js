@@ -473,12 +473,6 @@
         <label>作品链接</label><input name="esource_url">
         <label>特别备注</label><textarea name="enote" rows="2"></textarea>
       </div>
-      <div data-ef="artwork" class="pubx-hide">
-        <label>署名 / 活动行</label><input name="emeta">
-        <label>链接（作者/作品页）</label><input name="elink_url">
-        <label>链接文字</label><input name="elink_label">
-        <label>特别备注</label><textarea name="enote2" rows="2"></textarea>
-      </div>
       <div data-ef="ann" class="pubx-hide">
         <div class="pubx-row">
           <div><label>角标</label><input name="emeta2"></div>
@@ -511,7 +505,7 @@
     e$("#editx-del").textContent = "删除作品";
     edlg.querySelectorAll("[data-e]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.e !== "key" && g.dataset.e !== "foot-key"));
     e$('[name="ekey"]').value = "";
-    ["etitle", "eauthor", "eauthor_url", "esource_url", "enote", "emeta", "elink_url", "elink_label", "enote2", "emeta2", "evariant", "enote3", "ebody", "estart", "eend"].forEach((n) => { e$('[name="' + n + '"]').value = ""; });
+    ["etitle", "eauthor", "eauthor_url", "esource_url", "enote", "emeta2", "evariant", "enote3", "ebody", "estart", "eend"].forEach((n) => { e$('[name="' + n + '"]').value = ""; });
     emsg("");
     edlg.showModal();
     eAnims = moEnter([edlg, edlg.querySelector(".player-header"), edlg.querySelector(".pubx-sub"), edlg.querySelector(".pubx-body"), edlg.querySelector(".pubx-foot")]);
@@ -562,10 +556,6 @@
       e$('[name="eauthor_url"]').value = j.author_url || "";
       e$('[name="esource_url"]').value = j.source_url || "";
       e$('[name="enote"]').value = j.note || "";
-      e$('[name="emeta"]').value = j.meta || "";
-      e$('[name="elink_url"]').value = j.link_url || "";
-      e$('[name="elink_label"]').value = j.link_label || "";
-      e$('[name="enote2"]').value = j.note || "";
       e$('[name="emeta2"]').value = j.meta || "";
       e$('[name="evariant"]').value = j.variant || "news";
       e$('[name="enote3"]').value = j.note || "";
@@ -598,38 +588,21 @@
       if (eb0) eb0.setAttribute("aria-label", "修改：" + f.title);
       return;
     }
-    const meta = eLi.querySelector(".work-meta");
-    if (eKind === "artwork" && meta) meta.textContent = f.meta || "";
-    if (eKind === "video") {
-      const links = eLi.querySelectorAll(".work-links a");
-      if (links[0]) { links[0].href = f.author_url || "#"; links[0].setAttribute("aria-label", "作者：" + (f.author || "") + "的哔哩哔哩主页"); }
-      if (links[1]) { links[1].href = f.source_url || "#"; links[1].setAttribute("aria-label", "作品：在哔哩哔哩观看《" + f.title + "》"); }
-    } else {
-      let a = eLi.querySelector(".work-links a");
-      if (f.link_url) {
-        if (!a) {
-          const div = document.createElement("div");
-          div.className = "work-links";
-          a = document.createElement("a");
-          a.target = "_blank"; a.rel = "noopener noreferrer";
-          div.appendChild(a);
-          (eLi.querySelector(".work-note") || meta || t).after(div);
-        }
-        a.href = f.link_url;
-        a.textContent = f.link_label || "作者";
-        const sp = document.createElement("span");
-        sp.setAttribute("aria-hidden", "true"); sp.textContent = "↗";
-        a.append(" ", sp);
-        a.setAttribute("aria-label", f.link_label || "作者");
-      } else if (a) a.closest(".work-links").remove();
+    if (eKind === "artwork") {
+      const eb0 = eLi.querySelector(".work-edit-btn");
+      if (eb0) eb0.setAttribute("aria-label", "修改：" + f.title);
+      return;
     }
+    const meta = eLi.querySelector(".work-meta");
+    const links = eLi.querySelectorAll(".work-links a");
+    if (links[0]) { links[0].href = f.author_url || "#"; links[0].setAttribute("aria-label", "作者：" + (f.author || "") + "的哔哩哔哩主页"); }
+    if (links[1]) { links[1].href = f.source_url || "#"; links[1].setAttribute("aria-label", "作品：在哔哩哔哩观看《" + f.title + "》"); }
     let note = eLi.querySelector(".work-note");
     if (f.note) {
       if (!note) {
         note = document.createElement("p");
         note.className = "work-note";
-        const anchor = eKind === "artwork" ? (eLi.querySelector(".work-links") || meta || t) : (meta || t);
-        anchor.after(note);
+        (meta || t).after(note);
       }
       note.textContent = f.note;
     } else if (note) note.remove();
@@ -641,8 +614,7 @@
     eBusy = true; emsg("保存中…");
     const payload = { slug: eSlug, key: eKey, title: e$('[name="etitle"]').value };
     if (eKind === "video") Object.assign(payload, { author: e$('[name="eauthor"]').value, author_url: e$('[name="eauthor_url"]').value, source_url: e$('[name="esource_url"]').value, note: e$('[name="enote"]').value });
-    else if (eKind === "artwork") Object.assign(payload, { meta: e$('[name="emeta"]').value, link_url: e$('[name="elink_url"]').value, link_label: e$('[name="elink_label"]').value, note: e$('[name="enote2"]').value });
-    else Object.assign(payload, { meta: e$('[name="emeta2"]').value, variant: e$('[name="evariant"]').value, note: e$('[name="enote3"]').value, body: e$('[name="ebody"]').value, start: e$('[name="estart"]').value, end: e$('[name="eend"]').value });
+    else if (eKind === "ann") Object.assign(payload, { meta: e$('[name="emeta2"]').value, variant: e$('[name="evariant"]').value, note: e$('[name="enote3"]').value, body: e$('[name="ebody"]').value, start: e$('[name="estart"]').value, end: e$('[name="eend"]').value });
     try {
       const r = await fetch("publish/api/edit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const j = await r.json();
