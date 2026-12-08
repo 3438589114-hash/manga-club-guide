@@ -59,6 +59,23 @@
     .pubx label{margin:8px 0 3px}
     .pubx-sub{margin:2px 0 8px}
   }
+  .work-card{position:relative}
+  .work-edit-btn{position:absolute;top:8px;right:8px;z-index:6;cursor:pointer;
+    border:1px solid #9ed0e7;border-radius:8px;padding:5px 12px;background:#e9f8ff;
+    color:var(--summer-navy,#153b60);font:inherit;font-size:.78rem;font-weight:800;
+    box-shadow:0 2px 0 #06050a;-webkit-tap-highlight-color:transparent}
+  .work-edit-btn:hover{background:#fff;box-shadow:0 2px 0 #06050a,0 0 0 3px #68e1ec}
+  .work-edit-btn:active{translate:0 1px;box-shadow:0 1px 0 #06050a}
+  .work-edit-btn:focus-visible{outline:3px solid var(--acid);outline-offset:2px}
+  .work-edit-btn[hidden]{display:none}
+  .work-note{color:var(--summer-muted,#496781);font-size:.8rem;margin:2px 0 0}
+  dialog.editx{width:min(480px,calc(100% - 24px))}
+  .editx-foot{display:flex;gap:10px}
+  .editx-foot .pubx-go{flex:1;width:auto;margin-top:0}
+  .pubx-go.danger{background:linear-gradient(#ffd9e8,#ff9ec4);color:#5c1030;
+    box-shadow:inset 0 -4px #c46a8a66,0 4px #3b2135,0 6px 12px #32162938}
+  .pubx-go.danger:hover{background:linear-gradient(#ffe9f2,#ffb7d2)}
+  .pubx-go.danger:active{translate:0 2px;box-shadow:inset 0 -4px #c46a8a66,0 2px #3b2135}
   `;
   const st = document.createElement("style");
   st.textContent = CSS;
@@ -164,6 +181,13 @@
   let KIND = "artwork";
   const $ = (s) => dlg.querySelector(s);
   const msg = (t, err) => { $("#pubx-msg").innerHTML = t ? '<div class="pubx-msg' + (err ? " err" : "") + '">' + t + "</div>" : ""; };
+  $("#pubx-msg").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-copykey]");
+    if (!b) return;
+    const k = b.dataset.copykey;
+    if (navigator.clipboard) navigator.clipboard.writeText(k).then(() => { b.textContent = "已复制"; }, () => { b.textContent = "请手动记录"; });
+    else b.textContent = "请手动记录";
+  });
   let pubAnims = [];
   const open = () => {
     if (dlg.open || role !== "member") return;
@@ -214,6 +238,7 @@
       a.finished.then(() => { entry.hidden = true; a.cancel(); }).catch(() => { entry.hidden = true; });
     }
     if (!studioVisible() && dlg.open) { pubAnims.forEach((a) => a.cancel()); pubAnims = []; dlg.close(); }
+    syncEditBtns();
   };
   new MutationObserver(syncEntry).observe(column, { attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(syncEntry).observe(studioColumn, { attributes: true, attributeFilter: ["hidden"] });
@@ -362,7 +387,8 @@
       const j = await r.json();
       if (!r.ok) { msg(j.error || "发布失败", 1); go.disabled = false; return; }
       const done = () => {
-        msg('发布成功，首页已再生成。<button type="button" onclick="location.reload()">刷新查看</button>');
+        const keyTip = j.ekey ? '<br>作品密钥：<strong>' + j.ekey + '</strong>（修改/删除凭据，请保存）<button type="button" data-copykey="' + j.ekey + '">复制</button>' : "";
+        msg('发布成功，首页已再生成。<button type="button" onclick="location.reload()">刷新查看</button>' + keyTip);
         go.disabled = false;
         $("#pubx-form").reset();
       };
@@ -381,5 +407,190 @@
       msg("网络错误：" + err, 1);
       go.disabled = false;
     }
+  });
+
+  // ---- 作品修改/删除：内部人员见视频卡右上角"修改"；作品密钥或站长通用密钥解锁 ----
+  function syncEditBtns() {
+    const vis = role === "member" && !isPages;
+    const shown = [];
+    document.querySelectorAll(".work-list button.work-open[data-video]").forEach((b) => {
+      const li = b.closest("li.work-card");
+      if (!li) return;
+      let btn = li.querySelector(".work-edit-btn");
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "work-edit-btn";
+        btn.textContent = "修改";
+        btn.hidden = true;
+        li.appendChild(btn);
+        btn.addEventListener("click", () => openEdit(li, btn.dataset.slug));
+      }
+      const m = (b.dataset.video || "").match(/assets\/works\/([^/]+)\//);
+      btn.dataset.slug = m ? m[1] : "";
+      const t = li.querySelector(".work-title");
+      btn.setAttribute("aria-label", "修改作品：" + (t ? t.textContent : ""));
+      if (vis && btn.hidden) { btn.hidden = false; shown.push(btn); }
+      else if (!vis && !btn.hidden) btn.hidden = true;
+    });
+    if (shown.length && !moReduce.matches) moEnter(shown, 420, 320, 60);
+  }
+  const edlg = document.createElement("dialog");
+  edlg.className = "work-dialog pubx editx";
+  edlg.setAttribute("aria-label", "修改作品");
+  edlg.innerHTML = `
+  <div class="player-header"><h2>修改作品</h2><button type="button" class="player-close" id="editx-close">关闭</button></div>
+  <p class="pubx-sub">填写该作品的密钥以解锁修改与删除；密钥由发布者发布时获得。</p>
+  <div class="pubx-body">
+    <div data-e="key">
+      <label>作品密钥 *</label><input name="ekey" type="password" required autocomplete="off">
+    </div>
+    <div data-e="form" class="pubx-hide">
+      <label>标题</label><input name="etitle">
+      <div class="pubx-row">
+        <div><label>作者名</label><input name="eauthor"></div>
+        <div><label>作者主页链接</label><input name="eauthor_url"></div>
+      </div>
+      <label>作品链接</label><input name="esource_url">
+      <label>特别备注</label><textarea name="enote" rows="2"></textarea>
+    </div>
+  </div>
+  <div class="pubx-foot">
+    <div data-e="foot-key"><button type="button" class="pubx-go" id="editx-unlock">解锁</button></div>
+    <div data-e="foot-form" class="editx-foot pubx-hide">
+      <button type="button" class="pubx-go" id="editx-save">保存修改</button>
+      <button type="button" class="pubx-go danger" id="editx-del">删除作品</button>
+    </div>
+    <div id="editx-msg"></div>
+  </div>`;
+  document.body.appendChild(edlg);
+  const e$ = (s) => edlg.querySelector(s);
+  const emsg = (t, err) => { e$("#editx-msg").innerHTML = t ? '<div class="pubx-msg' + (err ? " err" : "") + '">' + t + "</div>" : ""; };
+  let eAnims = [], eBusy = false, eSlug = "", eLi = null, eKey = "", eArmed = 0;
+  const openEdit = (li, slug) => {
+    if (edlg.open || role !== "member") return;
+    eSlug = slug; eLi = li; eKey = ""; eArmed = 0;
+    e$("#editx-del").textContent = "删除作品";
+    edlg.querySelectorAll("[data-e]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.e !== "key" && g.dataset.e !== "foot-key"));
+    e$('[name="ekey"]').value = "";
+    ["etitle", "eauthor", "eauthor_url", "esource_url", "enote"].forEach((n) => { e$('[name="' + n + '"]').value = ""; });
+    emsg("");
+    edlg.showModal();
+    eAnims = moEnter([edlg, edlg.querySelector(".player-header"), edlg.querySelector(".pubx-sub"), edlg.querySelector(".pubx-body"), edlg.querySelector(".pubx-foot")]);
+    e$('[name="ekey"]').focus();
+  };
+  const closeEdit = () => {
+    if (!edlg.open) return;
+    const anims = eAnims; eAnims = [];
+    moExit(anims, () => { if (edlg.open) edlg.close(); });
+  };
+  e$("#editx-close").addEventListener("click", closeEdit);
+  edlg.addEventListener("cancel", (e) => { e.preventDefault(); closeEdit(); });
+  // 密钥步→表单步：与发布台页签同款左右滑＋高度 glide
+  const eSlide = (toForm) => {
+    const oldG = edlg.querySelector(toForm ? '[data-e="key"]' : '[data-e="form"]');
+    const newG = edlg.querySelector(toForm ? '[data-e="form"]' : '[data-e="key"]');
+    const oldF = edlg.querySelector(toForm ? '[data-e="foot-key"]' : '[data-e="foot-form"]');
+    const newF = edlg.querySelector(toForm ? '[data-e="foot-form"]' : '[data-e="foot-key"]');
+    oldF.classList.add("pubx-hide"); newF.classList.remove("pubx-hide");
+    if (moReduce.matches) { oldG.classList.add("pubx-hide"); newG.classList.remove("pubx-hide"); return; }
+    const body = edlg.querySelector(".pubx-body");
+    const h0 = edlg.getBoundingClientRect().height;
+    oldG.classList.remove("pubx-hide");
+    oldG.style.position = "absolute"; oldG.style.top = "0"; oldG.style.left = "0"; oldG.style.right = "0";
+    const x = toForm ? 28 : -28;
+    const out = oldG.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: (-x) + "px 0" }], { duration: 190, easing: "ease-in", fill: "forwards" });
+    out.finished.then(() => { oldG.classList.add("pubx-hide"); oldG.style.position = oldG.style.top = oldG.style.left = oldG.style.right = ""; out.cancel(); }).catch(() => oldG.classList.add("pubx-hide"));
+    newG.classList.remove("pubx-hide");
+    body.scrollTop = 0;
+    const h1 = edlg.getBoundingClientRect().height;
+    if (Math.abs(h1 - h0) > 1) edlg.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 260, easing: MO_EASE });
+    const inn = newG.animate([{ opacity: 0, translate: x + "px 0" }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: MO_EASE, fill: "both" });
+    inn.updatePlaybackRate(1.25);
+    inn.finished.then(() => inn.cancel()).catch(() => {});
+  };
+  e$("#editx-unlock").addEventListener("click", async () => {
+    if (eBusy) return;
+    const key = e$('[name="ekey"]').value;
+    if (!key) { emsg("请填写作品密钥", 1); return; }
+    eBusy = true; emsg("校验中…");
+    try {
+      const r = await fetch("publish/api/edit-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: eSlug, key }) });
+      const j = await r.json();
+      if (!r.ok) { emsg(j.error || "校验失败", 1); eBusy = false; return; }
+      eKey = key;
+      e$('[name="etitle"]').value = j.title || "";
+      e$('[name="eauthor"]').value = j.author || "";
+      e$('[name="eauthor_url"]').value = j.author_url || "";
+      e$('[name="esource_url"]').value = j.source_url || "";
+      e$('[name="enote"]').value = j.note || "";
+      emsg("");
+      eSlide(true);
+      eBusy = false;
+      e$('[name="etitle"]').focus();
+    } catch (err) { emsg("网络错误：" + err, 1); eBusy = false; }
+  });
+  const patchCard = (f) => {
+    if (!eLi) return;
+    const t = eLi.querySelector(".work-title");
+    if (t) t.textContent = f.title;
+    const links = eLi.querySelectorAll(".work-links a");
+    if (links[0]) { links[0].href = f.author_url || "#"; links[0].setAttribute("aria-label", "作者：" + (f.author || "") + "的哔哩哔哩主页"); }
+    if (links[1]) { links[1].href = f.source_url || "#"; links[1].setAttribute("aria-label", "作品：在哔哩哔哩观看《" + f.title + "》"); }
+    let note = eLi.querySelector(".work-note");
+    if (f.note) {
+      if (!note) {
+        note = document.createElement("p");
+        note.className = "work-note";
+        (eLi.querySelector(".work-meta") || t).after(note);
+      }
+      note.textContent = f.note;
+    } else if (note) note.remove();
+    const eb = eLi.querySelector(".work-edit-btn");
+    if (eb) eb.setAttribute("aria-label", "修改作品：" + f.title);
+  };
+  e$("#editx-save").addEventListener("click", async () => {
+    if (eBusy || !eKey) return;
+    eBusy = true; emsg("保存中…");
+    const payload = { slug: eSlug, key: eKey,
+      title: e$('[name="etitle"]').value, author: e$('[name="eauthor"]').value,
+      author_url: e$('[name="eauthor_url"]').value, source_url: e$('[name="esource_url"]').value,
+      note: e$('[name="enote"]').value };
+    try {
+      const r = await fetch("publish/api/edit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const j = await r.json();
+      if (!r.ok) { emsg(j.error || "保存失败", 1); eBusy = false; return; }
+      patchCard(payload);
+      emsg("已保存，首页已再生成；其他成员刷新即见。");
+      eBusy = false;
+    } catch (err) { emsg("网络错误：" + err, 1); eBusy = false; }
+  });
+  e$("#editx-del").addEventListener("click", async () => {
+    if (eBusy || !eKey) return;
+    const btn = e$("#editx-del");
+    if (!eArmed) {
+      eArmed = setTimeout(() => { eArmed = 0; btn.textContent = "删除作品"; }, 4000);
+      btn.textContent = "确认删除？";
+      emsg("删除会同时移除视频/图片文件，再点一次确认。", 1);
+      return;
+    }
+    clearTimeout(eArmed); eArmed = 0; btn.textContent = "删除作品";
+    eBusy = true; emsg("删除中…");
+    try {
+      const r = await fetch("publish/api/item-delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: eSlug, key: eKey }) });
+      const j = await r.json();
+      if (!r.ok) { emsg(j.error || "删除失败", 1); eBusy = false; return; }
+      const li = eLi; eLi = null;
+      const anims = eAnims; eAnims = [];
+      moExit(anims, () => { if (edlg.open) edlg.close(); });
+      if (li) {
+        if (moReduce.matches) li.remove();
+        else {
+          const a = li.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 -14px" }], { duration: 240, easing: "ease-in", fill: "forwards" });
+          a.finished.then(() => li.remove()).catch(() => li.remove());
+        }
+      }
+      eBusy = false;
+    } catch (err) { emsg("网络错误：" + err, 1); eBusy = false; }
   });
 })();
