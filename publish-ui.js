@@ -60,6 +60,7 @@
     .pubx-sub{margin:2px 0 8px}
   }
   .work-card{position:relative}
+  .announcement-slide,.past-item{position:relative}
   .work-edit-btn{position:absolute;top:8px;right:8px;z-index:6;cursor:pointer;
     border:1px solid #9ed0e7;border-radius:8px;padding:5px 12px;background:#e9f8ff;
     color:var(--summer-navy,#153b60);font:inherit;font-size:.78rem;font-weight:800;
@@ -414,23 +415,39 @@
   function syncEditBtns() {
     const vis = role === "member" && !isPages;
     const shown = [];
+    const targets = [];
     document.querySelectorAll(".work-list button.work-open[data-video]").forEach((b) => {
       const li = b.closest("li.work-card");
-      if (!li) return;
-      let btn = li.querySelector(".work-edit-btn");
+      const m = (b.dataset.video || "").match(/assets\/works\/([^/]+)\//);
+      if (li && m) targets.push([li, m[1], false]);
+    });
+    document.querySelectorAll('.work-list a.work-open[href*="assets/works/"]').forEach((a) => {
+      const li = a.closest("li.work-card");
+      const m = (a.getAttribute("href") || "").match(/assets\/works\/([^/]+)\.webp/);
+      if (li && m) targets.push([li, m[1], false]);
+    });
+    document.querySelectorAll("article.announcement-slide[data-ann], li.past-item[data-ann]").forEach((el) => {
+      let slug = "";
+      try { slug = JSON.parse(el.dataset.ann).slug || ""; } catch (e) {}
+      if (slug) targets.push([el, slug, true]);
+    });
+    targets.forEach(([el, slug, stop]) => {
+      let btn = el.querySelector(":scope > .work-edit-btn");
       if (!btn) {
         btn = document.createElement("button");
         btn.type = "button";
         btn.className = "work-edit-btn";
         btn.textContent = "修改";
         btn.hidden = true;
-        li.appendChild(btn);
-        btn.addEventListener("click", () => openEdit(li, btn.dataset.slug));
+        el.appendChild(btn);
+        btn.addEventListener("click", (ev) => {
+          if (stop) { ev.stopPropagation(); ev.preventDefault(); }
+          openEdit(el, btn.dataset.slug);
+        });
       }
-      const m = (b.dataset.video || "").match(/assets\/works\/([^/]+)\//);
-      btn.dataset.slug = m ? m[1] : "";
-      const t = li.querySelector(".work-title");
-      btn.setAttribute("aria-label", "修改作品：" + (t ? t.textContent : ""));
+      btn.dataset.slug = slug;
+      const t = el.querySelector(".work-title, h2, h3");
+      btn.setAttribute("aria-label", "修改：" + (t ? t.textContent : ""));
       if (vis && btn.hidden) { btn.hidden = false; shown.push(btn); }
       else if (!vis && !btn.hidden) btn.hidden = true;
     });
@@ -448,12 +465,32 @@
     </div>
     <div data-e="form" class="pubx-hide">
       <label>标题</label><input name="etitle">
-      <div class="pubx-row">
-        <div><label>作者名</label><input name="eauthor"></div>
-        <div><label>作者主页链接</label><input name="eauthor_url"></div>
+      <div data-ef="video">
+        <div class="pubx-row">
+          <div><label>作者名</label><input name="eauthor"></div>
+          <div><label>作者主页链接</label><input name="eauthor_url"></div>
+        </div>
+        <label>作品链接</label><input name="esource_url">
+        <label>特别备注</label><textarea name="enote" rows="2"></textarea>
       </div>
-      <label>作品链接</label><input name="esource_url">
-      <label>特别备注</label><textarea name="enote" rows="2"></textarea>
+      <div data-ef="artwork" class="pubx-hide">
+        <label>署名 / 活动行</label><input name="emeta">
+        <label>链接（作者/作品页）</label><input name="elink_url">
+        <label>链接文字</label><input name="elink_label">
+        <label>特别备注</label><textarea name="enote2" rows="2"></textarea>
+      </div>
+      <div data-ef="ann" class="pubx-hide">
+        <div class="pubx-row">
+          <div><label>角标</label><input name="emeta2"></div>
+          <div><label>版式</label><select name="evariant"><option value="news">news</option></select></div>
+        </div>
+        <label>摘要正文</label><textarea name="enote3" rows="2"></textarea>
+        <label>正文（成员点公告查看）</label><textarea name="ebody" rows="4"></textarea>
+        <div class="pubx-row">
+          <div><label>生效日期（留空＝立即）</label><input name="estart" type="date"></div>
+          <div><label>失效日期（留空＝长期）</label><input name="eend" type="date"></div>
+        </div>
+      </div>
     </div>
   </div>
   <div class="pubx-foot">
@@ -467,14 +504,14 @@
   document.body.appendChild(edlg);
   const e$ = (s) => edlg.querySelector(s);
   const emsg = (t, err) => { e$("#editx-msg").innerHTML = t ? '<div class="pubx-msg' + (err ? " err" : "") + '">' + t + "</div>" : ""; };
-  let eAnims = [], eBusy = false, eSlug = "", eLi = null, eKey = "", eArmed = 0;
+  let eAnims = [], eBusy = false, eSlug = "", eLi = null, eKey = "", eArmed = 0, eKind = "video";
   const openEdit = (li, slug) => {
     if (edlg.open || role !== "member") return;
     eSlug = slug; eLi = li; eKey = ""; eArmed = 0;
     e$("#editx-del").textContent = "删除作品";
     edlg.querySelectorAll("[data-e]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.e !== "key" && g.dataset.e !== "foot-key"));
     e$('[name="ekey"]').value = "";
-    ["etitle", "eauthor", "eauthor_url", "esource_url", "enote"].forEach((n) => { e$('[name="' + n + '"]').value = ""; });
+    ["etitle", "eauthor", "eauthor_url", "esource_url", "enote", "emeta", "elink_url", "elink_label", "enote2", "emeta2", "evariant", "enote3", "ebody", "estart", "eend"].forEach((n) => { e$('[name="' + n + '"]').value = ""; });
     emsg("");
     edlg.showModal();
     eAnims = moEnter([edlg, edlg.querySelector(".player-header"), edlg.querySelector(".pubx-sub"), edlg.querySelector(".pubx-body"), edlg.querySelector(".pubx-foot")]);
@@ -519,12 +556,23 @@
       const r = await fetch("publish/api/edit-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: eSlug, key }) });
       const j = await r.json();
       if (!r.ok) { emsg(j.error || "校验失败", 1); eBusy = false; return; }
-      eKey = key;
+      eKey = key; eKind = j.kind || "video";
       e$('[name="etitle"]').value = j.title || "";
       e$('[name="eauthor"]').value = j.author || "";
       e$('[name="eauthor_url"]').value = j.author_url || "";
       e$('[name="esource_url"]').value = j.source_url || "";
       e$('[name="enote"]').value = j.note || "";
+      e$('[name="emeta"]').value = j.meta || "";
+      e$('[name="elink_url"]').value = j.link_url || "";
+      e$('[name="elink_label"]').value = j.link_label || "";
+      e$('[name="enote2"]').value = j.note || "";
+      e$('[name="emeta2"]').value = j.meta || "";
+      e$('[name="evariant"]').value = j.variant || "news";
+      e$('[name="enote3"]').value = j.note || "";
+      e$('[name="ebody"]').value = j.body || "";
+      e$('[name="estart"]').value = j.start || "";
+      e$('[name="eend"]').value = j.end || "";
+      edlg.querySelectorAll("[data-ef]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.ef !== eKind));
       emsg("");
       eSlide(true);
       eBusy = false;
@@ -535,28 +583,66 @@
     if (!eLi) return;
     const t = eLi.querySelector(".work-title");
     if (t) t.textContent = f.title;
-    const links = eLi.querySelectorAll(".work-links a");
-    if (links[0]) { links[0].href = f.author_url || "#"; links[0].setAttribute("aria-label", "作者：" + (f.author || "") + "的哔哩哔哩主页"); }
-    if (links[1]) { links[1].href = f.source_url || "#"; links[1].setAttribute("aria-label", "作品：在哔哩哔哩观看《" + f.title + "》"); }
+    if (eKind === "ann") {
+      let p = {};
+      try { p = JSON.parse(eLi.dataset.ann); } catch (e) {}
+      p.title = f.title; p.label = f.meta || p.label || "公告";
+      p.note = f.note; p.body = f.body;
+      p.dates = [f.start, f.end].filter(Boolean).join(" ~ ") || "长期";
+      eLi.dataset.ann = JSON.stringify(p);
+      const h = eLi.querySelector("h2, h3");
+      if (h) h.textContent = f.title;
+      const d = eLi.querySelector(".past-item-dates");
+      if (d) d.textContent = p.dates;
+      const eb0 = eLi.querySelector(".work-edit-btn");
+      if (eb0) eb0.setAttribute("aria-label", "修改：" + f.title);
+      return;
+    }
+    const meta = eLi.querySelector(".work-meta");
+    if (eKind === "artwork" && meta) meta.textContent = f.meta || "";
+    if (eKind === "video") {
+      const links = eLi.querySelectorAll(".work-links a");
+      if (links[0]) { links[0].href = f.author_url || "#"; links[0].setAttribute("aria-label", "作者：" + (f.author || "") + "的哔哩哔哩主页"); }
+      if (links[1]) { links[1].href = f.source_url || "#"; links[1].setAttribute("aria-label", "作品：在哔哩哔哩观看《" + f.title + "》"); }
+    } else {
+      let a = eLi.querySelector(".work-links a");
+      if (f.link_url) {
+        if (!a) {
+          const div = document.createElement("div");
+          div.className = "work-links";
+          a = document.createElement("a");
+          a.target = "_blank"; a.rel = "noopener noreferrer";
+          div.appendChild(a);
+          (eLi.querySelector(".work-note") || meta || t).after(div);
+        }
+        a.href = f.link_url;
+        a.textContent = f.link_label || "作者";
+        const sp = document.createElement("span");
+        sp.setAttribute("aria-hidden", "true"); sp.textContent = "↗";
+        a.append(" ", sp);
+        a.setAttribute("aria-label", f.link_label || "作者");
+      } else if (a) a.closest(".work-links").remove();
+    }
     let note = eLi.querySelector(".work-note");
     if (f.note) {
       if (!note) {
         note = document.createElement("p");
         note.className = "work-note";
-        (eLi.querySelector(".work-meta") || t).after(note);
+        const anchor = eKind === "artwork" ? (eLi.querySelector(".work-links") || meta || t) : (meta || t);
+        anchor.after(note);
       }
       note.textContent = f.note;
     } else if (note) note.remove();
     const eb = eLi.querySelector(".work-edit-btn");
-    if (eb) eb.setAttribute("aria-label", "修改作品：" + f.title);
+    if (eb) eb.setAttribute("aria-label", "修改：" + f.title);
   };
   e$("#editx-save").addEventListener("click", async () => {
     if (eBusy || !eKey) return;
     eBusy = true; emsg("保存中…");
-    const payload = { slug: eSlug, key: eKey,
-      title: e$('[name="etitle"]').value, author: e$('[name="eauthor"]').value,
-      author_url: e$('[name="eauthor_url"]').value, source_url: e$('[name="esource_url"]').value,
-      note: e$('[name="enote"]').value };
+    const payload = { slug: eSlug, key: eKey, title: e$('[name="etitle"]').value };
+    if (eKind === "video") Object.assign(payload, { author: e$('[name="eauthor"]').value, author_url: e$('[name="eauthor_url"]').value, source_url: e$('[name="esource_url"]').value, note: e$('[name="enote"]').value });
+    else if (eKind === "artwork") Object.assign(payload, { meta: e$('[name="emeta"]').value, link_url: e$('[name="elink_url"]').value, link_label: e$('[name="elink_label"]').value, note: e$('[name="enote2"]').value });
+    else Object.assign(payload, { meta: e$('[name="emeta2"]').value, variant: e$('[name="evariant"]').value, note: e$('[name="enote3"]').value, body: e$('[name="ebody"]').value, start: e$('[name="estart"]').value, end: e$('[name="eend"]').value });
     try {
       const r = await fetch("publish/api/edit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const j = await r.json();
