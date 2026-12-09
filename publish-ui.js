@@ -555,10 +555,10 @@
     edlg.querySelectorAll("[data-e]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.e !== "key" && g.dataset.e !== "foot-key"));
     e$('[name="ekey"]').value = "";
     ["etitle", "eauthor", "eauthor_url", "esource_url", "enote", "emeta", "emeta2", "evariant", "enote3", "ebody", "estart", "eend"].forEach((n) => { e$('[name="' + n + '"]').value = ""; });
-    eFeatured = 0; syncCertBtn();
+    eFeatured = 0;
     certRow.classList.add("pubx-hide"); certWrap.classList.remove("pubx-hide");
     certBtn.classList.remove("pubx-hide");
-    e$('[name="ecert"]').value = ""; certMsg("");
+    e$('[name="ecert"]').value = ""; certMsg(""); syncCertBtn();
     emsg("");
     edlg.showModal();
     eAnims = moEnter([edlg, edlg.querySelector(".player-header"), edlg.querySelector(".pubx-sub"), edlg.querySelector(".pubx-body"), edlg.querySelector(".pubx-foot")]);
@@ -579,12 +579,15 @@
   const certRow = edlg.querySelector('[data-e="certrow"]');
   const certBtn = e$("#editx-cert");
   const certMsg = (t, err) => { e$("#editx-cert-msg").innerHTML = t ? '<div class="pubx-msg' + (err ? " err" : "") + '">' + t + "</div>" : ""; };
-  const syncCertBtn = () => { certBtn.textContent = eFeatured ? "取消优秀认证" : "优秀认证"; };
+  // v41：认证码行展开期间按钮文案变"取消"，再点即收起并清空输入；收起态恢复"优秀认证"
+  const syncCertBtn = () => { certBtn.textContent = eFeatured ? "取消优秀认证" : (certRow.classList.contains("pubx-hide") ? "优秀认证" : "取消"); };
   certBtn.addEventListener("click", () => {
     if (eBusy) return;
     const opening = certRow.classList.contains("pubx-hide");
     certRow.classList.toggle("pubx-hide", !opening);
-    if (opening) { e$('[name="ecert"]').value = ""; certMsg(""); e$('[name="ecert"]').focus(); }
+    e$('[name="ecert"]').value = ""; certMsg("");
+    if (opening) e$('[name="ecert"]').focus();
+    syncCertBtn();
   });
   e$("#editx-cert-go").addEventListener("click", async () => {
     if (eBusy || !eKey) return;
@@ -600,8 +603,8 @@
         eLi.dataset.featured = eFeatured ? "1" : "0";
         if (window.mcWorksRefresh) window.mcWorksRefresh();
       }
-      syncCertBtn();
       certRow.classList.add("pubx-hide");
+      syncCertBtn();
       certBtn.classList.toggle("pubx-hide", !!eFeatured);
       e$('[name="ecert"]').value = "";
       certMsg(eFeatured ? "已认证，作品移入优秀作品。" : "已取消认证，作品移出优秀作品。");
@@ -615,7 +618,7 @@
     pubAnims.forEach((a) => a.cancel()); pubAnims = [];
     jAnims.forEach((a) => a.cancel()); jAnims = []; jEnter = null; jBusy = false;
     eAnims.forEach((a) => a.cancel()); eAnims = []; eBusy = false;
-    certRow.classList.add("pubx-hide"); certMsg("");
+    certRow.classList.add("pubx-hide"); certMsg(""); syncCertBtn();
     if (dlg.open) dlg.close();
     if (jdlg.open) jdlg.close();
     if (edlg.open) edlg.close();
