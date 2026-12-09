@@ -547,8 +547,9 @@
     e$('[name="ekey"]').value = "";
     ["etitle", "eauthor", "eauthor_url", "esource_url", "enote", "emeta", "emeta2", "evariant", "enote3", "ebody", "estart", "eend"].forEach((n) => { e$('[name="' + n + '"]').value = ""; });
     eFeatured = 0;
-    certWrap.classList.remove("pubx-hide");
-    certBtn.classList.remove("pubx-hide");
+    // v47：认证入口默认隐藏，解锁后按 kind 决定是否出现（公告永远无优秀认证）
+    certWrap.classList.add("pubx-hide");
+    certBtn.classList.add("pubx-hide");
     certMsg(""); syncCertBtn();
     cAnims.forEach((a) => a.cancel()); cAnims = []; cBusy = false;
     if (cdlg.open) cdlg.close();
@@ -687,8 +688,8 @@
       e$('[name="eend"]').value = j.end || "";
       eFeatured = j.featured ? 1 : 0; syncCertBtn();
       certWrap.classList.toggle("pubx-hide", eKind === "ann");
-      // 已认证的作品不再出现认证入口（用户要求：点过优秀认证后该 UI 消失）；误认证需移出时由站长库内处理
-      certBtn.classList.toggle("pubx-hide", !!j.featured);
+      // 已认证的作品不再出现认证入口（用户要求：点过优秀认证后该 UI 消失）；误认证需移出时由站长库内处理；公告无认证
+      certBtn.classList.toggle("pubx-hide", eKind === "ann" || !!j.featured);
       edlg.querySelectorAll("[data-ef]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.ef !== eKind));
       emsg("");
       eSlide(true);

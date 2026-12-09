@@ -10,11 +10,13 @@
   .past-item:hover{background:#e9f8ff}
   .past-item:focus-visible{outline:3px solid var(--summer-deep-blue,#1962a9);outline-offset:2px}
   .past-item-more{display:inline-block;margin-top:6px;padding:3px 10px;border:1px solid var(--summer-line,#b9ddeb);border-radius:999px;color:var(--summer-deep-blue,#1962a9);font-size:.72rem;font-weight:700}
-  dialog.annx{width:min(640px,calc(100% - 24px))}
+  dialog.annx{width:min(720px,calc(100% - 24px))}
   .annx-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 12px}
   .annx-label{padding:3px 10px;border-radius:999px;background:linear-gradient(#fff0ae,#ffd477);border:1px solid #aa621d;color:#543715;font-size:.75rem;font-weight:800}
   .annx-dates{color:var(--summer-muted,#496781);font-size:.8rem}
-  .annx-art{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:10px;border:1px solid var(--summer-line,#b9ddeb);margin:0 0 12px}
+  /* v47：配图全宽自适应、不裁切（旧版 max-height+cover 会把上传图裁小看不清）；
+     竖图超高时 contain 留白完整显示，白底补齐基因；另加"查看原尺寸"兜底看原图 */
+  .annx-art{display:block;width:100%;height:auto;max-height:min(720px,calc(100svh - 220px));object-fit:contain;border-radius:10px;border:1px solid var(--summer-line,#b9ddeb);margin:0 0 12px;background:#fff}
   .annx-body{margin:0;padding:12px 14px;border:1px solid var(--summer-line,#b9ddeb);border-radius:10px;background:#fff;color:var(--summer-navy,#153b60);font-size:.95rem;line-height:1.85;white-space:pre-line;max-height:52vh;overflow:auto}
   .annx-empty{color:var(--summer-muted,#496781)}
   .announcement-pager button{position:relative}
@@ -58,7 +60,8 @@
     '<div class="player-header"><h2 id="annx-title">公告</h2><button type="button" class="player-close" id="annx-close">关闭</button></div>' +
     '<div class="annx-meta"><span class="annx-label" id="annx-label">公告</span><span class="annx-dates" id="annx-dates"></span></div>' +
     '<img class="annx-art" id="annx-art" alt="" hidden>' +
-    '<p class="annx-body" id="annx-body"></p>';
+    '<p class="annx-body" id="annx-body"></p>' +
+    '<div class="player-footer"><a class="player-origin" id="annx-origin" target="_blank" rel="noopener" hidden>查看原尺寸</a></div>';
   document.body.appendChild(dlg);
   let opener = null;
   let annAnims = [];
@@ -85,7 +88,9 @@
     $("#annx-label").textContent = p.label || "公告";
     $("#annx-dates").textContent = p.dates || "长期";
     const art = $("#annx-art");
-    if (p.art) { art.src = p.art; art.hidden = false; } else { art.hidden = true; art.removeAttribute("src"); }
+    const origin = $("#annx-origin");
+    if (p.art) { art.src = p.art; art.hidden = false; origin.href = p.art; origin.hidden = false; }
+    else { art.hidden = true; art.removeAttribute("src"); origin.hidden = true; origin.removeAttribute("href"); }
     const body = $("#annx-body");
     const text = (p.body || "").trim() || (p.note || "").trim();
     body.textContent = text || "（正文待填写）";
