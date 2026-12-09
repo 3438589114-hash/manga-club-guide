@@ -929,7 +929,7 @@ workPlayer.addEventListener("close", () => {
 
 // 全局收尾：开场可被任意交互打断；Escape 回部门选择；hashchange 统一走 navigateRoute；
 // reduced-motion 开启时把所有进行中的转场立即落地到终态（防半动画卡死视图）
-document.querySelector(".interaction-hint").addEventListener("animationend", (event) => {
+document.querySelector(".interaction-hint")?.addEventListener("animationend", (event) => {
   if (event.animationName === "guide-enter") finishIntro();
 });
 shell.addEventListener("pointerdown", finishIntro, { capture: true, once: true });

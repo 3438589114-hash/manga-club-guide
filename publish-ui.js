@@ -30,7 +30,6 @@
   dialog.pubx{width:min(560px,calc(100% - 24px))}
   dialog.pubx.certx{width:min(400px,calc(100% - 24px))}
   .pubx .player-header h2{font-weight:850}
-  .pubx-sub{color:var(--summer-muted,#496781);font-size:.82rem;margin:2px 0 12px}
   .pubx-tabs{margin:0 0 6px;position:relative}
   .pubx-tabs .pubx-ind{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:8px;
     background:var(--summer-deep-blue,#1962a9);pointer-events:none}
@@ -74,7 +73,6 @@
   .pubx-foot .pubx-msg{margin:10px 0 0}
   @media (max-width:600px){
     .pubx label{margin:8px 0 3px}
-    .pubx-sub{margin:2px 0 8px}
   }
   .work-card{position:relative}
   .announcement-slide,.past-item{position:relative}
@@ -137,7 +135,6 @@
   dlg.setAttribute("aria-label", "站内发布台");
   dlg.innerHTML = `
   <div class="player-header"><h2>发布到漫研社</h2><button type="button" class="player-close" id="pubx-close">关闭</button></div>
-  <p class="pubx-sub">内部灰测版本：发布内容仅供内部测试，请勿外传。</p>
   <div class="work-tabs pubx-tabs" role="tablist" aria-label="发布类型">
     <button type="button" role="tab" data-k="artwork" aria-selected="true">图文</button>
     <button type="button" role="tab" data-k="video" aria-selected="false">视频</button>
@@ -219,7 +216,7 @@
   const open = () => {
     if (dlg.open || role !== "member") return;
     dlg.showModal();
-    pubAnims = moEnter([dlg, dlg.querySelector(".player-header"), dlg.querySelector(".pubx-sub"), dlg.querySelector(".pubx-tabs"), dlg.querySelector(".pubx-body"), dlg.querySelector(".pubx-foot")]);
+    pubAnims = moEnter([dlg, dlg.querySelector(".player-header"), dlg.querySelector(".pubx-tabs"), dlg.querySelector(".pubx-body"), dlg.querySelector(".pubx-foot")]);
     placeInd(dlg.querySelector('.pubx-tabs [data-k="' + KIND + '"]'), false);
   };
   const requestClose = () => {
@@ -278,7 +275,6 @@
   jdlg.setAttribute("aria-label", "身份判定");
   jdlg.innerHTML = `
   <div class="player-header"><h2>身份判定</h2><button type="button" class="player-close" id="judgex-close">关闭</button></div>
-  <p class="pubx-sub">填写判定码以内部人员身份进入；关闭则继续以访客浏览。</p>
   <div class="judgex-mid">
     <label>判定码 *</label><input name="jcode" type="password" required autocomplete="off">
   </div>
@@ -297,7 +293,7 @@
   const openJudge = (enterFn) => {
     jEnter = enterFn;
     jdlg.showModal();
-    jAnims = moEnter([jdlg, jdlg.querySelector(".player-header"), jdlg.querySelector(".pubx-sub"), jdlg.querySelector(".judgex-mid"), jdlg.querySelector(".pubx-foot")]);
+    jAnims = moEnter([jdlg, jdlg.querySelector(".player-header"), jdlg.querySelector(".judgex-mid"), jdlg.querySelector(".pubx-foot")]);
     jmsg("");
     const inp = jdlg.querySelector('[name="jcode"]');
     inp.value = "";
@@ -495,7 +491,6 @@
   edlg.setAttribute("aria-label", "修改作品");
   edlg.innerHTML = `
   <div class="player-header"><h2>修改作品</h2><button type="button" class="player-close" id="editx-close">关闭</button></div>
-  <p class="pubx-sub">填写该作品的密钥以解锁修改与删除；密钥由发布者发布时获得。</p>
   <div class="pubx-body">
     <div data-e="key">
       <label>作品密钥 *</label><input name="ekey" type="password" required autocomplete="off">
@@ -559,7 +554,7 @@
     if (cdlg.open) cdlg.close();
     emsg("");
     edlg.showModal();
-    eAnims = moEnter([edlg, edlg.querySelector(".player-header"), edlg.querySelector(".pubx-sub"), edlg.querySelector(".pubx-body"), edlg.querySelector(".pubx-foot")]);
+    eAnims = moEnter([edlg, edlg.querySelector(".player-header"), edlg.querySelector(".pubx-body"), edlg.querySelector(".pubx-foot")]);
     e$('[name="ekey"]').focus();
   };
   const closeEdit = () => {
@@ -584,7 +579,6 @@
   cdlg.setAttribute("aria-label", "优秀认证");
   cdlg.innerHTML = `
   <div class="player-header"><h2>优秀认证</h2><button type="button" class="player-close" id="certx-close">取消</button></div>
-  <p class="pubx-sub">输入认证码，将该作品移入"优秀作品"；作品密钥＋认证码双凭据，服务端校验。</p>
   <div class="pubx-body">
     <label>认证码 *</label><input name="ccert" type="password" autocomplete="off">
   </div>
@@ -600,7 +594,7 @@
     if (cdlg.open || !eKey) return;
     c$('[name="ccert"]').value = ""; cmsg("");
     cdlg.showModal();
-    cAnims = moEnter([cdlg, cdlg.querySelector(".player-header"), cdlg.querySelector(".pubx-sub"), cdlg.querySelector(".pubx-body"), cdlg.querySelector(".pubx-foot")]);
+    cAnims = moEnter([cdlg, cdlg.querySelector(".player-header"), cdlg.querySelector(".pubx-body"), cdlg.querySelector(".pubx-foot")]);
     c$('[name="ccert"]').focus();
   };
   const closeCert = () => {
