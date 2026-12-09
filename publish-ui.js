@@ -94,8 +94,9 @@
     box-shadow:inset 0 -4px #c46a8a66,0 4px #3b2135,0 6px 12px #32162938}
   .pubx-go.danger:hover{background:linear-gradient(#ffe9f2,#ffb7d2)}
   .pubx-go.danger:active{translate:0 2px;box-shadow:inset 0 -4px #c46a8a66,0 2px #3b2135}
-  .pubx-check{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:700;color:#5c4a55}
-  .pubx-check input{width:16px;height:16px;margin:0;accent-color:#e0559a}
+  .editx-cert{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .editx-cert .pubx-go{margin-top:0}
+  .editx-cert [data-e="certrow"]:not(.pubx-hide){display:flex;flex-direction:column;gap:8px}
   `;
   const st = document.createElement("style");
   st.textContent = CSS;
@@ -508,11 +509,9 @@
         </div>
         <label>作品链接</label><input name="esource_url">
         <label>特别备注</label><textarea name="enote" rows="2"></textarea>
-        <label class="pubx-check"><input type="checkbox" name="efeatv"> 标记为优秀作品（进入"优秀作品"切换页）</label>
       </div>
       <div data-ef="artwork" class="pubx-hide">
         <label>署名 / 活动行</label><input name="emeta">
-        <label class="pubx-check"><input type="checkbox" name="efeata"> 标记为优秀作品（进入"优秀作品"切换页）</label>
       </div>
       <div data-ef="ann" class="pubx-hide">
         <div class="pubx-row">
@@ -525,6 +524,15 @@
           <div><label>生效日期（留空＝立即）</label><input name="estart" type="date"></div>
           <div><label>失效日期（留空＝长期）</label><input name="eend" type="date"></div>
         </div>
+      </div>
+      <!-- 优秀认证：解锁后可见；点按钮展开认证码输入，双凭据（作品密钥＋认证码）服务端校验后移入/移出优秀作品 -->
+      <div class="editx-cert">
+        <button type="button" class="pubx-go" id="editx-cert">优秀认证</button>
+        <div data-e="certrow" class="pubx-hide">
+          <label>认证码 *</label><input name="ecert" type="password" autocomplete="off">
+          <button type="button" class="pubx-go" id="editx-cert-go">确认认证</button>
+        </div>
+        <div id="editx-cert-msg"></div>
       </div>
     </div>
   </div>
@@ -547,7 +555,9 @@
     edlg.querySelectorAll("[data-e]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.e !== "key" && g.dataset.e !== "foot-key"));
     e$('[name="ekey"]').value = "";
     ["etitle", "eauthor", "eauthor_url", "esource_url", "enote", "emeta", "emeta2", "evariant", "enote3", "ebody", "estart", "eend"].forEach((n) => { e$('[name="' + n + '"]').value = ""; });
-    e$('[name="efeatv"]').checked = false; e$('[name="efeata"]').checked = false;
+    eFeatured = 0; syncCertBtn();
+    certRow.classList.add("pubx-hide"); certWrap.classList.remove("pubx-hide");
+    e$('[name="ecert"]').value = ""; certMsg("");
     emsg("");
     edlg.showModal();
     eAnims = moEnter([edlg, edlg.querySelector(".player-header"), edlg.querySelector(".pubx-sub"), edlg.querySelector(".pubx-body"), edlg.querySelector(".pubx-foot")]);
@@ -560,6 +570,42 @@
   };
   e$("#editx-close").addEventListener("click", closeEdit);
   edlg.addEventListener("cancel", (e) => { e.preventDefault(); closeEdit(); });
+  // ---- 优秀认证：修改解锁后的独立凭据步 ----
+  // 流程：点"优秀认证"展开认证码输入→确认→服务端 feature-cert 验作品密钥＋认证码→featured 落库＋regen。
+  // 已认证的作品按钮变"取消优秀认证"，走同一凭据步反向移出；公告整块隐藏。
+  let eFeatured = 0;
+  const certWrap = edlg.querySelector(".editx-cert");
+  const certRow = edlg.querySelector('[data-e="certrow"]');
+  const certBtn = e$("#editx-cert");
+  const certMsg = (t, err) => { e$("#editx-cert-msg").innerHTML = t ? '<div class="pubx-msg' + (err ? " err" : "") + '">' + t + "</div>" : ""; };
+  const syncCertBtn = () => { certBtn.textContent = eFeatured ? "取消优秀认证" : "优秀认证"; };
+  certBtn.addEventListener("click", () => {
+    if (eBusy) return;
+    const opening = certRow.classList.contains("pubx-hide");
+    certRow.classList.toggle("pubx-hide", !opening);
+    if (opening) { e$('[name="ecert"]').value = ""; certMsg(""); e$('[name="ecert"]').focus(); }
+  });
+  e$("#editx-cert-go").addEventListener("click", async () => {
+    if (eBusy || !eKey) return;
+    const code = e$('[name="ecert"]').value;
+    if (!code) { certMsg("请填写认证码", 1); return; }
+    eBusy = true; certMsg("认证中…");
+    try {
+      const r = await fetch("publish/api/feature-cert", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: eSlug, key: eKey, code, featured: eFeatured ? 0 : 1 }) });
+      const j = await r.json();
+      if (!r.ok) { certMsg(j.error || "认证失败", 1); eBusy = false; return; }
+      eFeatured = j.featured ? 1 : 0;
+      if (eLi) {
+        eLi.dataset.featured = eFeatured ? "1" : "0";
+        if (window.mcWorksRefresh) window.mcWorksRefresh();
+      }
+      syncCertBtn();
+      certRow.classList.add("pubx-hide");
+      e$('[name="ecert"]').value = "";
+      certMsg(eFeatured ? "已认证，作品移入优秀作品。" : "已取消认证，作品移出优秀作品。");
+      eBusy = false;
+    } catch (err) { certMsg("网络错误：" + err, 1); eBusy = false; }
+  });
   // 跨路由强制收弹窗：guide.js 的 showRoute 在每次路由落地前统一调用。
   //   后退/前进跨路由时不播退出动画：取消全部进行中动画、复位 busy/enter 回调、三个弹窗直接 close，
   //   杜绝"半动画卡死／旧状态残留导致弹窗关不掉"；下次 open 会重建动画与表单初值，无副作用。
@@ -567,6 +613,7 @@
     pubAnims.forEach((a) => a.cancel()); pubAnims = [];
     jAnims.forEach((a) => a.cancel()); jAnims = []; jEnter = null; jBusy = false;
     eAnims.forEach((a) => a.cancel()); eAnims = []; eBusy = false;
+    certRow.classList.add("pubx-hide"); certMsg("");
     if (dlg.open) dlg.close();
     if (jdlg.open) jdlg.close();
     if (edlg.open) edlg.close();
@@ -616,8 +663,8 @@
       e$('[name="ebody"]').value = j.body || "";
       e$('[name="estart"]').value = j.start || "";
       e$('[name="eend"]').value = j.end || "";
-      e$('[name="efeatv"]').checked = !!j.featured;
-      e$('[name="efeata"]').checked = !!j.featured;
+      eFeatured = j.featured ? 1 : 0; syncCertBtn();
+      certWrap.classList.toggle("pubx-hide", eKind === "ann");
       edlg.querySelectorAll("[data-ef]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.ef !== eKind));
       emsg("");
       eSlide(true);
@@ -631,11 +678,6 @@
     if (!eLi) return;
     const t = eLi.querySelector(".work-title");
     if (t) t.textContent = f.title;
-    // 优秀作品标记就地回写 data-featured，并通知 guide 重算过滤（当前若停在优秀作品页，取消标记的卡立即隐藏）
-    if (eKind !== "ann") {
-      eLi.dataset.featured = f.featured ? "1" : "0";
-      if (window.mcWorksRefresh) window.mcWorksRefresh();
-    }
     if (eKind === "ann") {
       let p = {};
       try { p = JSON.parse(eLi.dataset.ann); } catch (e) {}
@@ -681,8 +723,6 @@
     if (eKind === "video") Object.assign(payload, { author: e$('[name="eauthor"]').value, author_url: e$('[name="eauthor_url"]').value, source_url: e$('[name="esource_url"]').value, note: e$('[name="enote"]').value });
     else if (eKind === "artwork") Object.assign(payload, { meta: e$('[name="emeta"]').value });
     else if (eKind === "ann") Object.assign(payload, { meta: e$('[name="emeta2"]').value, variant: e$('[name="evariant"]').value, note: e$('[name="enote3"]').value, body: e$('[name="ebody"]').value, start: e$('[name="estart"]').value, end: e$('[name="eend"]').value });
-    // 优秀作品标记：仅视频/图文收（ann 不参与）；勾选状态来自当前类型分组里的复选框
-    if (eKind !== "ann") payload.featured = e$(eKind === "video" ? '[name="efeatv"]' : '[name="efeata"]').checked ? 1 : 0;
     try {
       const r = await fetch("publish/api/edit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const j = await r.json();
