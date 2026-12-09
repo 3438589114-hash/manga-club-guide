@@ -19,15 +19,15 @@
       document.documentElement.classList.add("intro-pending");
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=join-ui-align">
+  <link rel="stylesheet" href="style.css?v=works-switch">
   <link rel="stylesheet" href="studio-summer.css?v=join-qr">
   <script src="assets/vendor/hls-1.7.4.min.js" defer></script>
   <!-- 缓存串约定：改任何 js/css 后必须 bump 对应行的 ?v=，否则成员浏览器吃旧缓存 -->
-  <script src="guide.js?v=33" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
+  <script src="guide.js?v=34" defer onerror="document.documentElement.classList.remove('intro-pending')"></script>
   <script src="studio-stickers.js?v=studio-opening" defer></script>
   <script src="easter-egg.js?v=9" defer></script>
   <script src="pub-date.js?v=3" defer></script>
-  <script src="publish-ui.js?v=33" defer></script>
+  <script src="publish-ui.js?v=34" defer></script>
   <script src="ann-ui.js?v=4" defer></script>
 </head>
 <body>
@@ -175,7 +175,10 @@
         </div>
         <section class="studio-works" aria-labelledby="studio-works-title">
           <div class="work-section-heading">
-            <h2 id="studio-works-title">历代作品</h2>
+            <h2 id="studio-works-title" class="works-switch" role="tablist" aria-label="作品范围切换">
+              <button type="button" class="works-switch-btn is-on" role="tab" aria-selected="true" data-ws="all">历代作品</button>
+              <button type="button" class="works-switch-btn" role="tab" aria-selected="false" data-ws="featured" tabindex="-1">优秀作品</button>
+            </h2>
             <div class="work-tabs" role="tablist" aria-label="作品分类">
               <button type="button" id="work-video-tab" role="tab" aria-selected="true" aria-controls="work-videos">视频</button>
               <button type="button" id="work-artwork-tab" role="tab" aria-selected="false" aria-controls="work-artworks" tabindex="-1">图文</button>
@@ -185,7 +188,7 @@
             <!-- PUB 标记块：START/END 之间内容由后端 regen() 自动替换（作品/公告/往期），勿手改、勿用旧整份 index 覆盖线上 -->
             <!--PUB:VIDEOS-START-->
             <ul class="work-list">
-              <li class="work-card">
+              <li class="work-card" data-featured="0">
                 <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="transparent-summer-title"
                   data-video="assets/works/transparent-summer/index.m3u8">
                   <span class="work-cover">
@@ -204,7 +207,7 @@
                   </div>
                 </div>
               </li>
-              <li class="work-card">
+              <li class="work-card" data-featured="0">
                 <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="song-for-you-title"
                   data-video="assets/works/song-for-you/index.m3u8">
                   <span class="work-cover">
@@ -223,7 +226,7 @@
                   </div>
                 </div>
               </li>
-              <li class="work-card">
+              <li class="work-card" data-featured="0">
                 <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="yesterday-today-tomorrow-title"
                   data-video="assets/works/yesterday-today-tomorrow/index.m3u8">
                   <span class="work-cover">
@@ -242,7 +245,7 @@
                   </div>
                 </div>
               </li>
-              <li class="work-card">
+              <li class="work-card" data-featured="0">
                 <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="summer-island-contest-title"
                   data-video="assets/works/summer-island-contest/index.m3u8">
                   <span class="work-cover">
@@ -262,7 +265,7 @@
                   </div>
                 </div>
               </li>
-              <li class="work-card">
+              <li class="work-card" data-featured="0">
                 <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="love-infinitive-title"
                   data-video="assets/works/love-infinitive/index.m3u8">
                   <span class="work-cover">
@@ -281,7 +284,7 @@
                   </div>
                 </div>
               </li>
-              <li class="work-card">
+              <li class="work-card" data-featured="0">
                 <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="cursed-girl-title"
                   data-video="assets/works/cursed-girl/index.m3u8">
                   <span class="work-cover">
@@ -300,7 +303,7 @@
                   </div>
                 </div>
               </li>
-              <li class="work-card">
+              <li class="work-card" data-featured="0">
                 <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="rumbling-title"
                   data-video="assets/works/rumbling/index.m3u8">
                   <span class="work-cover">
@@ -319,7 +322,7 @@
                   </div>
                 </div>
               </li>
-              <li class="work-card">
+              <li class="work-card" data-featured="0">
                 <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="meeting-you-title"
                   data-video="assets/works/meeting-you/index.m3u8">
                   <span class="work-cover">
@@ -339,7 +342,7 @@
                   </div>
                 </div>
               </li>
-              <li class="work-card">
+              <li class="work-card" data-featured="0">
                 <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="no-one-like-you-title"
                   data-video="assets/works/no-one-like-you/index.m3u8">
                   <span class="work-cover">
@@ -358,7 +361,7 @@
                   </div>
                 </div>
               </li>
-              <li class="work-card">
+              <li class="work-card" data-featured="0">
                 <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="railgun-forever-title"
                   data-video="assets/works/railgun-forever/index.m3u8">
                   <span class="work-cover">
@@ -378,7 +381,7 @@
                   </div>
                 </div>
               </li>
-              <li class="work-card">
+              <li class="work-card" data-featured="0">
                 <button type="button" class="work-open" aria-haspopup="dialog" aria-labelledby="earth-end-demo-title"
                   data-video="assets/works/earth-end-demo/index.m3u8">
                   <span class="work-cover">
@@ -399,11 +402,12 @@
               </li>
             </ul>
             <!--PUB:VIDEOS-END-->
+            <p class="works-empty" hidden>暂无优秀作品——成员可在修改弹窗勾选"标记为优秀作品"。</p>
           </div>
           <div id="work-artworks" role="tabpanel" aria-labelledby="work-artwork-tab" hidden>
             <!--PUB:ARTWORKS-START-->
             <ul class="work-list">
-              <li class="work-card work-artwork">
+              <li class="work-card work-artwork" data-featured="0">
                 <a class="work-open" href="assets/works/shiroko-rider.webp" aria-haspopup="dialog"
                   aria-labelledby="shiroko-rider-artwork-title" target="_blank" rel="noopener">
                   <span class="work-cover">
@@ -415,7 +419,7 @@
                   <p class="work-meta">夏屿流光祭 · 星原伊织</p>
                 </div>
               </li>
-              <li class="work-card work-artwork">
+              <li class="work-card work-artwork" data-featured="0">
                 <a class="work-open" href="assets/works/the-horta.webp" aria-haspopup="dialog"
                   aria-labelledby="the-horta-artwork-title" target="_blank" rel="noopener">
                   <span class="work-cover">
@@ -427,7 +431,7 @@
                   <p class="work-meta">夏屿流光祭 · 千束 · 综合第一</p>
                 </div>
               </li>
-              <li class="work-card work-artwork">
+              <li class="work-card work-artwork" data-featured="0">
                 <a class="work-open" href="assets/works/makima.webp" aria-haspopup="dialog"
                   aria-labelledby="makima-artwork-title" target="_blank" rel="noopener">
                   <span class="work-cover">
@@ -440,7 +444,7 @@
                   <p class="work-meta">夏屿流光祭 · 千束 · 综合第一</p>
                 </div>
               </li>
-              <li class="work-card work-artwork">
+              <li class="work-card work-artwork" data-featured="0">
                 <a class="work-open" href="assets/works/chainsaw-collage.webp" aria-haspopup="dialog"
                   aria-labelledby="chainsaw-collage-artwork-title" target="_blank" rel="noopener">
                   <span class="work-cover">
@@ -452,7 +456,7 @@
                   <p class="work-meta">夏屿流光祭 · 千束 · 综合第一</p>
                 </div>
               </li>
-              <li class="work-card work-artwork">
+              <li class="work-card work-artwork" data-featured="0">
                 <a class="work-open" href="assets/works/xiaobai.webp" aria-haspopup="dialog"
                   aria-labelledby="xiaobai-artwork-title" target="_blank" rel="noopener">
                   <span class="work-cover">
@@ -464,7 +468,7 @@
                   <p class="work-meta">夏屿流光祭 · 平面第一</p>
                 </div>
               </li>
-              <li class="work-card work-artwork">
+              <li class="work-card work-artwork" data-featured="0">
                 <a class="work-open" href="assets/works/misaka-gothic.webp" aria-haspopup="dialog"
                   aria-labelledby="misaka-gothic-artwork-title" target="_blank" rel="noopener">
                   <span class="work-cover">
@@ -476,7 +480,7 @@
                   <p class="work-meta">夏屿流光祭 · 御坂</p>
                 </div>
               </li>
-              <li class="work-card work-artwork">
+              <li class="work-card work-artwork" data-featured="0">
                 <a class="work-open" href="assets/works/sakura-feiying.webp" aria-haspopup="dialog"
                   aria-labelledby="sakura-feiying-artwork-title" target="_blank" rel="noopener">
                   <span class="work-cover">
@@ -490,6 +494,7 @@
               </li>
             </ul>
             <!--PUB:ARTWORKS-END-->
+            <p class="works-empty" hidden>暂无优秀作品——成员可在修改弹窗勾选"标记为优秀作品"。</p>
           </div>
         </section>
         <!-- 彩蛋2：你知道吗？工作室有对象的占八斗，白神占一石，其他人各欠二斗 -->

@@ -803,6 +803,40 @@ function selectWorkTab(activeTab) {
   }
 }
 
+// ---- 优秀作品切换：与视频/图文页签同基因（胶囊 tablist、aria-selected 换底色） ----
+// wsMode=all 看全部；featured 只看 li[data-featured="1"]（标记由后端 regen 渲染、修改弹窗复选框改写）。
+// 视频/图文两个面板各自过滤并各自显示空态；publish-ui 保存后就地 patch 时调 mcWorksRefresh 重算。
+const wsBtns = [...studioWorks.querySelectorAll(".works-switch-btn")];
+let wsMode = "all";
+const applyWorksFilter = () => {
+  for (const id of ["work-videos", "work-artworks"]) {
+    const panel = document.getElementById(id);
+    if (!panel) continue;
+    let n = 0;
+    panel.querySelectorAll(".work-card").forEach((li) => {
+      const hide = wsMode === "featured" && li.dataset.featured !== "1";
+      li.hidden = hide;
+      if (!hide) n++;
+    });
+    const empty = panel.querySelector(".works-empty");
+    if (empty) empty.hidden = !(wsMode === "featured" && n === 0);
+  }
+};
+for (const b of wsBtns) {
+  b.addEventListener("click", () => {
+    if (b.dataset.ws === wsMode) return;
+    wsMode = b.dataset.ws;
+    for (const x of wsBtns) {
+      const on = x === b;
+      x.setAttribute("aria-selected", String(on));
+      x.tabIndex = on ? 0 : -1;
+    }
+    applyWorksFilter();
+  });
+}
+window.mcWorksRefresh = applyWorksFilter;
+applyWorksFilter();
+
 for (const [index, tab] of workTabs.entries()) {
   tab.addEventListener("click", () => selectWorkTab(tab));
   tab.addEventListener("keydown", (event) => {

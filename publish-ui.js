@@ -94,6 +94,8 @@
     box-shadow:inset 0 -4px #c46a8a66,0 4px #3b2135,0 6px 12px #32162938}
   .pubx-go.danger:hover{background:linear-gradient(#ffe9f2,#ffb7d2)}
   .pubx-go.danger:active{translate:0 2px;box-shadow:inset 0 -4px #c46a8a66,0 2px #3b2135}
+  .pubx-check{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:700;color:#5c4a55}
+  .pubx-check input{width:16px;height:16px;margin:0;accent-color:#e0559a}
   `;
   const st = document.createElement("style");
   st.textContent = CSS;
@@ -506,9 +508,11 @@
         </div>
         <label>作品链接</label><input name="esource_url">
         <label>特别备注</label><textarea name="enote" rows="2"></textarea>
+        <label class="pubx-check"><input type="checkbox" name="efeatv"> 标记为优秀作品（进入"优秀作品"切换页）</label>
       </div>
       <div data-ef="artwork" class="pubx-hide">
         <label>署名 / 活动行</label><input name="emeta">
+        <label class="pubx-check"><input type="checkbox" name="efeata"> 标记为优秀作品（进入"优秀作品"切换页）</label>
       </div>
       <div data-ef="ann" class="pubx-hide">
         <div class="pubx-row">
@@ -543,6 +547,7 @@
     edlg.querySelectorAll("[data-e]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.e !== "key" && g.dataset.e !== "foot-key"));
     e$('[name="ekey"]').value = "";
     ["etitle", "eauthor", "eauthor_url", "esource_url", "enote", "emeta", "emeta2", "evariant", "enote3", "ebody", "estart", "eend"].forEach((n) => { e$('[name="' + n + '"]').value = ""; });
+    e$('[name="efeatv"]').checked = false; e$('[name="efeata"]').checked = false;
     emsg("");
     edlg.showModal();
     eAnims = moEnter([edlg, edlg.querySelector(".player-header"), edlg.querySelector(".pubx-sub"), edlg.querySelector(".pubx-body"), edlg.querySelector(".pubx-foot")]);
@@ -611,6 +616,8 @@
       e$('[name="ebody"]').value = j.body || "";
       e$('[name="estart"]').value = j.start || "";
       e$('[name="eend"]').value = j.end || "";
+      e$('[name="efeatv"]').checked = !!j.featured;
+      e$('[name="efeata"]').checked = !!j.featured;
       edlg.querySelectorAll("[data-ef]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.ef !== eKind));
       emsg("");
       eSlide(true);
@@ -624,6 +631,11 @@
     if (!eLi) return;
     const t = eLi.querySelector(".work-title");
     if (t) t.textContent = f.title;
+    // 优秀作品标记就地回写 data-featured，并通知 guide 重算过滤（当前若停在优秀作品页，取消标记的卡立即隐藏）
+    if (eKind !== "ann") {
+      eLi.dataset.featured = f.featured ? "1" : "0";
+      if (window.mcWorksRefresh) window.mcWorksRefresh();
+    }
     if (eKind === "ann") {
       let p = {};
       try { p = JSON.parse(eLi.dataset.ann); } catch (e) {}
@@ -669,6 +681,8 @@
     if (eKind === "video") Object.assign(payload, { author: e$('[name="eauthor"]').value, author_url: e$('[name="eauthor_url"]').value, source_url: e$('[name="esource_url"]').value, note: e$('[name="enote"]').value });
     else if (eKind === "artwork") Object.assign(payload, { meta: e$('[name="emeta"]').value });
     else if (eKind === "ann") Object.assign(payload, { meta: e$('[name="emeta2"]').value, variant: e$('[name="evariant"]').value, note: e$('[name="enote3"]').value, body: e$('[name="ebody"]').value, start: e$('[name="estart"]').value, end: e$('[name="eend"]').value });
+    // 优秀作品标记：仅视频/图文收（ann 不参与）；勾选状态来自当前类型分组里的复选框
+    if (eKind !== "ann") payload.featured = e$(eKind === "video" ? '[name="efeatv"]' : '[name="efeata"]').checked ? 1 : 0;
     try {
       const r = await fetch("publish/api/edit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const j = await r.json();

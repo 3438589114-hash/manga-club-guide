@@ -451,6 +451,32 @@ h1 { margin: 0; font-size: clamp(3.2rem, 6.1vw, 6rem); line-height: 1.05; letter
 }
 .work-tabs button:hover { background: #392744; }
 .work-tabs button[aria-selected="true"] { background: #ffb8e0; color: #25162c; }
+/* v34 优秀作品切换：与 work-tabs 同基因胶囊 tablist（aria-selected 换底色），占据原标题位 */
+.works-switch {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #f8edff45;
+  border-radius: 12px;
+  background: #171123c9;
+}
+.works-switch button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #eadff2;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.works-switch button:hover { background: #392744; }
+.works-switch button[aria-selected="true"] { background: #ffb8e0; color: #25162c; }
+.works-empty { margin: 10px 2px 0; color: #b9a8c6; font-size: .9rem; }
 .work-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 @media (prefers-reduced-motion: no-preference) {
   .studio-works.is-entering h2,
