@@ -70,6 +70,11 @@
   };
   $("#annx-close").addEventListener("click", requestCloseAnn);
   dlg.addEventListener("cancel", (e) => { e.preventDefault(); requestCloseAnn(); });
+  // 跨路由防残留：路由切换立即收公告正文（不播退出动画），与 publish-ui 的 mcDialogsReset 同契约
+  window.addEventListener("hashchange", () => {
+    annAnims.forEach((a) => a.cancel()); annAnims = [];
+    if (dlg.open) dlg.close();
+  });
   dlg.addEventListener("close", () => { if (opener) { opener.focus({ preventScroll: true }); opener = null; } });
 
   function open(el) {

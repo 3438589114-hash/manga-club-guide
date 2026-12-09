@@ -540,6 +540,11 @@ function reshuffleWorkStickers() {
 function showRoute(moveFocus) {
   // 路由落地唯一入口：hash→部门/工作室/加入页/公告页/施工页 的 hidden 与标题/焦点摆位。
   //   #manga 别名回家卡；joining/inside 时部门强制 homeCard；pendingEntry 区分"选中"与"进入"。
+  // 跨路由收弹窗：先强制收发布侧三弹窗(mcDialogsReset)与播放器/图文查看器，再摆视图；
+  //   无条件收（含回工作室首页），防后退/前进时旧弹窗残留页面且关不掉。
+  if (window.mcDialogsReset) window.mcDialogsReset();
+  if (workPlayer.open) workPlayer.close();
+  if (artworkViewer.open) artworkViewer.close();
   const route = location.hash === "#manga" ? homeCard.hash : location.hash;
   const joining = route === joinLink.hash;
   const inside = route === studioEnter.hash;
@@ -559,10 +564,6 @@ function showRoute(moveFocus) {
   clearJoinPanelMotion();
   if (leavingJoinForStudio && !reduceMotion.matches) sweepJoinFrost(true);
   else setJoinFrost(joining);
-  if (!studioLanding) {
-    if (workPlayer.open) workPlayer.close();
-    if (artworkViewer.open) artworkViewer.close();
-  }
   studioWorks.classList.toggle("is-entering", studioLanding && !entering);
 
   guide.hidden = Boolean(department);

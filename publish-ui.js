@@ -555,6 +555,17 @@
   };
   e$("#editx-close").addEventListener("click", closeEdit);
   edlg.addEventListener("cancel", (e) => { e.preventDefault(); closeEdit(); });
+  // 跨路由强制收弹窗：guide.js 的 showRoute 在每次路由落地前统一调用。
+  //   后退/前进跨路由时不播退出动画：取消全部进行中动画、复位 busy/enter 回调、三个弹窗直接 close，
+  //   杜绝"半动画卡死／旧状态残留导致弹窗关不掉"；下次 open 会重建动画与表单初值，无副作用。
+  window.mcDialogsReset = () => {
+    pubAnims.forEach((a) => a.cancel()); pubAnims = [];
+    jAnims.forEach((a) => a.cancel()); jAnims = []; jEnter = null; jBusy = false;
+    eAnims.forEach((a) => a.cancel()); eAnims = []; eBusy = false;
+    if (dlg.open) dlg.close();
+    if (jdlg.open) jdlg.close();
+    if (edlg.open) edlg.close();
+  };
   // 密钥步→表单步：与发布台页签同款左右滑＋高度 glide
   const eSlide = (toForm) => {
     const oldG = edlg.querySelector(toForm ? '[data-e="key"]' : '[data-e="form"]');
