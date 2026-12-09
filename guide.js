@@ -807,7 +807,7 @@ function selectWorkTab(activeTab) {
 // wsMode=all 看全部；featured 只看 li[data-featured="1"]（标记由后端 regen 渲染、修改弹窗复选框改写）。
 // 视频/图文两个面板各自过滤并各自显示空态；publish-ui 保存后就地 patch 时调 mcWorksRefresh 重算。
 const wsBtns = [...studioWorks.querySelectorAll(".works-switch-btn")];
-let wsMode = "all";
+let wsMode = "featured"; // 默认视图＝优秀作品（用户要求：进工作室第一界面）；点"历代作品"可切回全部
 const applyWorksFilter = () => {
   for (const id of ["work-videos", "work-artworks"]) {
     const panel = document.getElementById(id);
