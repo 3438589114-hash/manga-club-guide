@@ -9,6 +9,36 @@
 // 开场 intro：html.intro-pending/running 类驱动；任何点击/按键/animationend 都可提前 finishIntro()。
 // 身份桥梁：KING STUDIO 标志 600ms 内双击 → window.mcRoleAsk()（publish-ui.js 定义）弹判定码弹窗。
 // 无障碍：轮播非当前 slide inert+aria-hidden；页签/轮播支持方向键；焦点随路由移动(moveFocus)。
+// v52 弱机降档：软件光栅化（无 GPU 合成）的机器上，"动画 WebP＋滤镜/大阴影"每帧重绘＝百毫秒级/帧。
+//   判定双通道：WebGL renderer 为软件 ／ 滚动 2s 桶均值>40ms 连续两桶 → html.sw-render。
+// v57：本降档包推广主站/staging；?sw=0/1 对照开关仅灰度保留（本文件无开关）。
+//   降档＝吉祥物换静止图、去大阴影与毛玻璃（只影响弱机；GPU 合成机器外观不变）。
+(() => {
+  const applySw = () => {
+    const root = document.documentElement;
+    if (root.classList.contains("sw-render")) return;
+    root.classList.add("sw-render");
+    document.querySelectorAll('img[src*="studio-sit.webp"]').forEach((im) => { im.src = "assets/studio-sit-still.webp"; });
+    document.querySelectorAll('img[src*="studio-sleep.webp"]').forEach((im) => { im.src = "assets/studio-sleep-still.webp"; });
+  };
+  try {
+    const cv = document.createElement("canvas");
+    const gl = cv.getContext("webgl") || cv.getContext("experimental-webgl");
+    if (gl && /swiftshader|software|llvmpipe|softpipe/i.test(gl.getParameter(gl.RENDERER) + " " + gl.getParameter(gl.VENDOR))) { applySw(); return; }
+  } catch (e) { /* 拿不到 WebGL 不等于软件光栅，交给帧率哨兵 */ }
+  let bn = 0, bsum = 0, blast = null, bstart = null, strikes = 0;
+  const sentinel = (ts) => {
+    if (bstart === null) bstart = ts;
+    if (blast !== null) { bsum += ts - blast; bn++; }
+    blast = ts;
+    if (ts - bstart >= 2000) { // 每 2 秒一桶：连续两桶平均帧间隔 >40ms 才降档，避开开场一次性重绘
+      if (bn > 5 && bsum / bn > 40) { strikes++; if (strikes >= 2) { applySw(); return; } } else strikes = 0;
+      bn = 0; bsum = 0; bstart = ts;
+    }
+    requestAnimationFrame(sentinel);
+  };
+  requestAnimationFrame(sentinel);
+})();
 const guide = document.querySelector("#guide");
 const column = document.querySelector("#column");
 const studioColumn = document.querySelector("#studio-column");
@@ -41,6 +71,15 @@ const departments = document.querySelector(".departments");
 const cards = [...departments.children];
 const homeCard = cards[0];
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+// v53：首页空闲时预解码内页大图（3x DPR 首进解码+光栅单帧尖峰约266ms）；decode() 异步解码不堵主线程
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    const warm = ["assets/studio-summer/paper-sky.webp"];
+    const first = document.querySelector(".announcement-slide");
+    if (first) { try { warm.push(JSON.parse(first.dataset.ann).art); } catch (e) { /* 占位数据坏掉就只预热背景 */ } }
+    warm.forEach((src) => { const im = new Image(); im.src = src; if (im.decode) im.decode().catch(() => {}); });
+  }, 1200);
+});
 const routeWipeDuration = 660;
 const coverWipeDuration = 480;
 const coverSpacing = coverWipeDuration / 2;

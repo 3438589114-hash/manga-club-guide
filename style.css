@@ -742,3 +742,12 @@ h1 { margin: 0; font-size: clamp(3.2rem, 6.1vw, 6rem); line-height: 1.05; letter
 }
 
 .studio-join-code img { display: block; width: 100%; height: auto; }
+
+/* v52 弱机降档（html.sw-render，判定见 guide.js 头部）：软件光栅机器上动画 WebP＋滤镜/大阴影
+   每帧重绘＝百毫秒级/帧；降档只换静止图、去大阴影与毛玻璃，GPU 合成机器外观不变。?sw=1 强制预览。 */
+.sw-render .studio-sprite { filter: none !important; }
+.sw-render #studio-column *, .sw-render #studio-join *, .sw-render .work-dialog * { box-shadow: none !important; }
+.sw-render .site-backdrop::after, .sw-render .studio-join-transition, .sw-render .work-dialog::backdrop {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
