@@ -822,6 +822,14 @@ const applyWorksFilter = () => {
     if (empty) empty.hidden = !(wsMode === "featured" && n === 0);
   }
 };
+// v45：优秀/历代切换重播入场动画——即使是同一张卡片 DOM（两视图共享节点），
+//   也先摘 is-entering、强制回流、再挂回，让 work-enter 从头播；reduced-motion 下跳过。
+const replayWorksEnter = () => {
+  if (reduceMotion.matches) return;
+  studioWorks.classList.remove("is-entering");
+  void studioWorks.offsetWidth;
+  studioWorks.classList.add("is-entering");
+};
 for (const b of wsBtns) {
   b.addEventListener("click", () => {
     if (b.dataset.ws === wsMode) return;
@@ -832,6 +840,7 @@ for (const b of wsBtns) {
       x.tabIndex = on ? 0 : -1;
     }
     applyWorksFilter();
+    replayWorksEnter();
   });
 }
 window.mcWorksRefresh = applyWorksFilter;
