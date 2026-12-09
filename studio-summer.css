@@ -270,7 +270,7 @@ body:has(> .shell > .column:not([hidden], .is-construction)) > .site-backdrop::a
 .column:not(.is-construction) .studio-enter-link:hover { background: #124f8d; border-color: #124f8d; }
 .studio-enter-link span { font-size: 1.35em; line-height: .8; }
 .shell:has(> .column:not([hidden], .is-construction)) :is(.brand, .club-profile-link):focus-visible,
-.column:not(.is-construction) :is(.back, .studio-profile-link, .work-tabs button, .work-links a):focus-visible,
+.column:not(.is-construction) :is(.back, .studio-profile-link, .work-tabs button, .works-switch button, .work-links a):focus-visible,
 .column:not(.is-construction) .work-open:focus-visible::after,
 .work-dialog :is(.player-close, .player-origin):focus-visible {
   outline: 3px solid var(--summer-deep-blue);
@@ -400,20 +400,27 @@ body:has(> .shell > .column:not([hidden], .is-construction)) > .site-backdrop::a
   height: .88em;
   background: url("assets/studio-summer/orange-star.webp") center / contain no-repeat;
 }
-.work-tabs {
+/* v40：优秀作品切换块并入视频/图文页签的夏日覆盖规则，保证两胶囊同基因 */
+.work-tabs,
+.works-switch {
   gap: 3px;
   padding: 3px;
   border: 1px solid #a0d4e9;
   border-radius: 9px;
   background: #f5fcff;
 }
-.work-tabs button {
+.work-tabs button,
+.works-switch button {
   min-width: clamp(47px, 13vw, 72px);
+  min-height: 44px;
+  padding: 0 10px;
   color: var(--summer-navy);
   transition: background-color 160ms ease, color 160ms ease;
 }
-.work-tabs button:hover { background: #ddf3fb; }
-.work-tabs button[aria-selected="true"] { background: var(--summer-deep-blue); color: #fff; }
+.work-tabs button:hover,
+.works-switch button:hover { background: #ddf3fb; }
+.work-tabs button[aria-selected="true"],
+.works-switch button[aria-selected="true"] { background: var(--summer-deep-blue); color: #fff; }
 .work-card {
   --work-tint: #ddf3fa7d;
   --work-sticker: url("assets/studio-summer/camera-sticker.webp");
