@@ -28,6 +28,7 @@
   .pubx-fab:active{translate:0 2px;box-shadow:0 2px 0 #06050a}
   .pubx-fab:focus-visible{outline:3px solid var(--acid);outline-offset:3px}
   dialog.pubx{width:min(560px,calc(100% - 24px))}
+  dialog.pubx.certx{width:min(400px,calc(100% - 24px))}
   .pubx .player-header h2{font-weight:850}
   .pubx-sub{color:var(--summer-muted,#496781);font-size:.82rem;margin:2px 0 12px}
   .pubx-tabs{margin:0 0 6px;position:relative}
@@ -96,7 +97,6 @@
   .pubx-go.danger:active{translate:0 2px;box-shadow:inset 0 -4px #c46a8a66,0 2px #3b2135}
   .editx-cert{margin-top:12px;display:flex;flex-direction:column;gap:8px}
   .editx-cert .pubx-go{margin-top:0}
-  .editx-cert [data-e="certrow"]:not(.pubx-hide){display:flex;flex-direction:column;gap:8px}
   `;
   const st = document.createElement("style");
   st.textContent = CSS;
@@ -525,13 +525,9 @@
           <div><label>失效日期（留空＝长期）</label><input name="eend" type="date"></div>
         </div>
       </div>
-      <!-- 优秀认证：解锁后可见；点按钮展开认证码输入，双凭据（作品密钥＋认证码）服务端校验后移入/移出优秀作品 -->
+      <!-- 优秀认证：解锁后可见；v42 点按钮弹出独立小弹窗输认证码（双凭据服务端校验），不再内联展开 -->
       <div class="editx-cert">
         <button type="button" class="pubx-go" id="editx-cert">优秀认证</button>
-        <div data-e="certrow" class="pubx-hide">
-          <label>认证码 *</label><input name="ecert" type="password" autocomplete="off">
-          <button type="button" class="pubx-go" id="editx-cert-go">确认认证</button>
-        </div>
         <div id="editx-cert-msg"></div>
       </div>
     </div>
@@ -556,9 +552,11 @@
     e$('[name="ekey"]').value = "";
     ["etitle", "eauthor", "eauthor_url", "esource_url", "enote", "emeta", "emeta2", "evariant", "enote3", "ebody", "estart", "eend"].forEach((n) => { e$('[name="' + n + '"]').value = ""; });
     eFeatured = 0;
-    certRow.classList.add("pubx-hide"); certWrap.classList.remove("pubx-hide");
+    certWrap.classList.remove("pubx-hide");
     certBtn.classList.remove("pubx-hide");
-    e$('[name="ecert"]').value = ""; certMsg(""); syncCertBtn();
+    certMsg(""); syncCertBtn();
+    cAnims.forEach((a) => a.cancel()); cAnims = []; cBusy = false;
+    if (cdlg.open) cdlg.close();
     emsg("");
     edlg.showModal();
     eAnims = moEnter([edlg, edlg.querySelector(".player-header"), edlg.querySelector(".pubx-sub"), edlg.querySelector(".pubx-body"), edlg.querySelector(".pubx-foot")]);
@@ -566,50 +564,73 @@
   };
   const closeEdit = () => {
     if (!edlg.open) return;
+    cAnims.forEach((a) => a.cancel()); cAnims = []; cBusy = false;
+    if (cdlg.open) cdlg.close();
     const anims = eAnims; eAnims = [];
     moExit(anims, () => { if (edlg.open) edlg.close(); });
   };
   e$("#editx-close").addEventListener("click", closeEdit);
   edlg.addEventListener("cancel", (e) => { e.preventDefault(); closeEdit(); });
-  // ---- 优秀认证：修改解锁后的独立凭据步 ----
-  // 流程：点"优秀认证"展开认证码输入→确认→服务端 feature-cert 验作品密钥＋认证码→featured 落库＋regen。
-  // 已认证的作品按钮变"取消优秀认证"，走同一凭据步反向移出；公告整块隐藏。
+  // ---- 优秀认证：修改解锁后点按钮弹出独立小弹窗（v42 取代 v36–v41 的内联展开/取消文案） ----
+  // 流程：修改弹窗点"优秀认证"→小弹窗输认证码→确认→服务端 feature-cert 验作品密钥＋认证码→featured 落库＋regen。
+  // 成功：小弹窗关闭回到修改弹窗，认证入口隐藏（v37），反馈留在修改弹窗；取消/关闭：只收小弹窗，不动修改态。公告整块隐藏。
   let eFeatured = 0;
   const certWrap = edlg.querySelector(".editx-cert");
-  const certRow = edlg.querySelector('[data-e="certrow"]');
   const certBtn = e$("#editx-cert");
   const certMsg = (t, err) => { e$("#editx-cert-msg").innerHTML = t ? '<div class="pubx-msg' + (err ? " err" : "") + '">' + t + "</div>" : ""; };
-  // v41：认证码行展开期间按钮文案变"取消"，再点即收起并清空输入；收起态恢复"优秀认证"
-  const syncCertBtn = () => { certBtn.textContent = eFeatured ? "取消优秀认证" : (certRow.classList.contains("pubx-hide") ? "优秀认证" : "取消"); };
-  certBtn.addEventListener("click", () => {
-    if (eBusy) return;
-    const opening = certRow.classList.contains("pubx-hide");
-    certRow.classList.toggle("pubx-hide", !opening);
-    e$('[name="ecert"]').value = ""; certMsg("");
-    if (opening) e$('[name="ecert"]').focus();
-    syncCertBtn();
-  });
-  e$("#editx-cert-go").addEventListener("click", async () => {
-    if (eBusy || !eKey) return;
-    const code = e$('[name="ecert"]').value;
-    if (!code) { certMsg("请填写认证码", 1); return; }
-    eBusy = true; certMsg("认证中…");
+  const syncCertBtn = () => { certBtn.textContent = "优秀认证"; };
+  const cdlg = document.createElement("dialog");
+  cdlg.className = "work-dialog pubx certx";
+  cdlg.setAttribute("aria-label", "优秀认证");
+  cdlg.innerHTML = `
+  <div class="player-header"><h2>优秀认证</h2><button type="button" class="player-close" id="certx-close">取消</button></div>
+  <p class="pubx-sub">输入认证码，将该作品移入"优秀作品"；作品密钥＋认证码双凭据，服务端校验。</p>
+  <div class="pubx-body">
+    <label>认证码 *</label><input name="ccert" type="password" autocomplete="off">
+  </div>
+  <div class="pubx-foot">
+    <button type="button" class="pubx-go" id="certx-go">确认认证</button>
+    <div id="certx-msg"></div>
+  </div>`;
+  document.body.appendChild(cdlg);
+  const c$ = (s) => cdlg.querySelector(s);
+  const cmsg = (t, err) => { c$("#certx-msg").innerHTML = t ? '<div class="pubx-msg' + (err ? " err" : "") + '">' + t + "</div>" : ""; };
+  let cAnims = [], cBusy = false;
+  const openCert = () => {
+    if (cdlg.open || !eKey) return;
+    c$('[name="ccert"]').value = ""; cmsg("");
+    cdlg.showModal();
+    cAnims = moEnter([cdlg, cdlg.querySelector(".player-header"), cdlg.querySelector(".pubx-sub"), cdlg.querySelector(".pubx-body"), cdlg.querySelector(".pubx-foot")]);
+    c$('[name="ccert"]').focus();
+  };
+  const closeCert = () => {
+    if (!cdlg.open) return;
+    const anims = cAnims; cAnims = [];
+    moExit(anims, () => { if (cdlg.open) cdlg.close(); });
+  };
+  c$("#certx-close").addEventListener("click", closeCert);
+  cdlg.addEventListener("cancel", (e) => { e.preventDefault(); closeCert(); });
+  certBtn.addEventListener("click", () => { if (!eBusy) openCert(); });
+  c$("#certx-go").addEventListener("click", async () => {
+    if (cBusy || !eKey) return;
+    const code = c$('[name="ccert"]').value;
+    if (!code) { cmsg("请填写认证码", 1); return; }
+    cBusy = true; cmsg("认证中…");
     try {
       const r = await fetch("publish/api/feature-cert", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: eSlug, key: eKey, code, featured: eFeatured ? 0 : 1 }) });
       const j = await r.json();
-      if (!r.ok) { certMsg(j.error || "认证失败", 1); eBusy = false; return; }
+      if (!r.ok) { cmsg(j.error || "认证失败", 1); cBusy = false; return; }
       eFeatured = j.featured ? 1 : 0;
       if (eLi) {
         eLi.dataset.featured = eFeatured ? "1" : "0";
         if (window.mcWorksRefresh) window.mcWorksRefresh();
       }
-      certRow.classList.add("pubx-hide");
-      syncCertBtn();
+      c$('[name="ccert"]').value = "";
+      closeCert();
       certBtn.classList.toggle("pubx-hide", !!eFeatured);
-      e$('[name="ecert"]').value = "";
       certMsg(eFeatured ? "已认证，作品移入优秀作品。" : "已取消认证，作品移出优秀作品。");
-      eBusy = false;
-    } catch (err) { certMsg("网络错误：" + err, 1); eBusy = false; }
+      cBusy = false;
+    } catch (err) { cmsg("网络错误：" + err, 1); cBusy = false; }
   });
   // 跨路由强制收弹窗：guide.js 的 showRoute 在每次路由落地前统一调用。
   //   后退/前进跨路由时不播退出动画：取消全部进行中动画、复位 busy/enter 回调、三个弹窗直接 close，
@@ -618,10 +639,12 @@
     pubAnims.forEach((a) => a.cancel()); pubAnims = [];
     jAnims.forEach((a) => a.cancel()); jAnims = []; jEnter = null; jBusy = false;
     eAnims.forEach((a) => a.cancel()); eAnims = []; eBusy = false;
-    certRow.classList.add("pubx-hide"); certMsg(""); syncCertBtn();
+    cAnims.forEach((a) => a.cancel()); cAnims = []; cBusy = false;
+    certMsg(""); syncCertBtn();
     if (dlg.open) dlg.close();
     if (jdlg.open) jdlg.close();
     if (edlg.open) edlg.close();
+    if (cdlg.open) cdlg.close();
   };
   // 密钥步→表单步：与发布台页签同款左右滑＋高度 glide
   const eSlide = (toForm) => {
@@ -672,7 +695,6 @@
       certWrap.classList.toggle("pubx-hide", eKind === "ann");
       // 已认证的作品不再出现认证入口（用户要求：点过优秀认证后该 UI 消失）；误认证需移出时由站长库内处理
       certBtn.classList.toggle("pubx-hide", !!j.featured);
-      if (j.featured) certRow.classList.add("pubx-hide");
       edlg.querySelectorAll("[data-ef]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.ef !== eKind));
       emsg("");
       eSlide(true);
