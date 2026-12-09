@@ -714,6 +714,17 @@
       if (h) h.textContent = f.title;
       const d = eLi.querySelector(".past-item-dates");
       if (d) d.textContent = p.dates;
+      // v48：摘要行就地同步（改摘要本人立即看见；空摘要摘行）
+      const n = eLi.querySelector(".announcement-note, .past-item-note");
+      if (f.note) {
+        if (n) n.textContent = f.note;
+        else {
+          const np = document.createElement("p");
+          np.className = eLi.classList.contains("past-item") ? "past-item-note" : "announcement-note";
+          np.textContent = f.note;
+          (eLi.querySelector(".past-item-dates") || eLi.querySelector("h2, h3")).after(np);
+        }
+      } else if (n) n.remove();
       const eb0 = eLi.querySelector(".work-edit-btn");
       if (eb0) eb0.setAttribute("aria-label", "修改：" + f.title);
       return;

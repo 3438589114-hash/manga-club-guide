@@ -10,6 +10,9 @@
   .past-item:hover{background:#e9f8ff}
   .past-item:focus-visible{outline:3px solid var(--summer-deep-blue,#1962a9);outline-offset:2px}
   .past-item-more{display:inline-block;margin-top:6px;padding:3px 10px;border:1px solid var(--summer-line,#b9ddeb);border-radius:999px;color:var(--summer-deep-blue,#1962a9);font-size:.72rem;font-weight:700}
+  /* v48：摘要行（卡片浅字/往期灰字，两行截断防撑破版式） */
+  .announcement-note{margin:8px 0 0;color:#eaf6ff;font-size:.9rem;line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .past-item-note{margin:0 0 6px;color:var(--summer-muted,#496781);font-size:.82rem;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   dialog.annx{width:min(720px,calc(100% - 24px))}
   .annx-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 12px}
   .annx-label{padding:3px 10px;border-radius:999px;background:linear-gradient(#fff0ae,#ffd477);border:1px solid #aa621d;color:#543715;font-size:.75rem;font-weight:800}
