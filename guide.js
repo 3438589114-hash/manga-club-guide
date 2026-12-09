@@ -564,6 +564,7 @@ function showRoute(moveFocus) {
   clearJoinPanelMotion();
   if (leavingJoinForStudio && !reduceMotion.matches) sweepJoinFrost(true);
   else setJoinFrost(joining);
+  studioWorks.classList.remove("is-reentering");
   studioWorks.classList.toggle("is-entering", studioLanding && !entering);
 
   guide.hidden = Boolean(department);
@@ -822,13 +823,13 @@ const applyWorksFilter = () => {
     if (empty) empty.hidden = !(wsMode === "featured" && n === 0);
   }
 };
-// v45：优秀/历代切换重播入场动画——即使是同一张卡片 DOM（两视图共享节点），
-//   也先摘 is-entering、强制回流、再挂回，让 work-enter 从头播；reduced-motion 下跳过。
+// v45：优秀/历代切换重播入场动画——即使是同一张卡片 DOM（两视图共享节点）也从头播。
+// v46：只重播作品卡片（is-reentering 仅命中 .work-list > li），上方标题/页签/切换胶囊保持静止。
 const replayWorksEnter = () => {
   if (reduceMotion.matches) return;
-  studioWorks.classList.remove("is-entering");
+  studioWorks.classList.remove("is-entering", "is-reentering");
   void studioWorks.offsetWidth;
-  studioWorks.classList.add("is-entering");
+  studioWorks.classList.add("is-reentering");
 };
 for (const b of wsBtns) {
   b.addEventListener("click", () => {
