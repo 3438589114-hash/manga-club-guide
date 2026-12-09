@@ -5,7 +5,8 @@
 // 本文件职责：身份门(访客/成员)＋发布台(pubx)＋判定弹窗(judgex)＋作品修改/删除(editx)＋各卡"修改"按钮。
 // 与 guide.js 的分工：guide.js 管路由/工作室/轮播/播放器；本文件管"写"的一切 UI。
 //   桥梁仅一个：guide.js 在 KING STUDIO 标志双击时调 window.mcRoleAsk()（本文件定义）。
-// 身份模型：role 默认 guest；判定码通过→member（仅内存态，刷新回访客，需重新判定）。
+// 身份模型：role 默认 guest；判定码通过→member；成员态由服务端发 HttpOnly Cookie pub_member 持久化，
+//   刷新/新标签页经 whoami 服务端验签恢复，不必重新双击判定；前端不存任何码。
 //   GitHub Pages 域(isPages)无后端：发布入口/修改按钮一律不出现， Pages 只作展示镜像。
 // 动效契约：moEnter/moExit 与 guide.js 同缓动 MO_EASE、同 stagger、同 1.25 倍速；
 //   所有新弹窗必须走这套出入场，保证"和工作室一个基因"。prefers-reduced-motion 时全部直切。
@@ -337,6 +338,11 @@
     return true;
   };
   syncEntry(true);
+  // 刷新/新标签页恢复成员态：服务端验 pub_member Cookie（verify 成功时下发）；
+  // 恢复走与判定成功完全相同的三步（role/藏加群/同步槽位），保证 UI 状态一致；Pages 无后端直接跳过
+  if (!isPages) fetch("publish/api/whoami").then(r => r.json()).then(j => {
+    if (j && j.member && role !== "member") { role = "member"; joinBtn.hidden = true; syncEntry(true); }
+  }).catch(() => {});
   const gotoPublish = () => {
     if (location.hostname.endsWith("github.io")) return;
     if (studioVisible()) open();
