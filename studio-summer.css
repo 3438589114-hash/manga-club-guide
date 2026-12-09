@@ -618,6 +618,7 @@ body:has(> .shell > .column:not([hidden], .is-construction)) > .studio-join-tran
 }
 .announcement-carousel {
   position: relative;
+  container-type: inline-size; /* v49：供轨道用 cqw 按卡片实宽算高度 */
   overflow: hidden;
   border: 1px solid #6cabc3;
   border-radius: 6px;
@@ -628,8 +629,10 @@ body:has(> .shell > .column:not([hidden], .is-construction)) > .studio-join-tran
 }
 .announcement-track {
   display: flex;
-  aspect-ratio: 25 / 8;
-  min-height: 282px;
+  /* v49：aspect-ratio+min-height 会把 min-height 按比例转成 min-width，窄屏轨道比卡片宽→内容偏右"不居中"；
+     改用 cqw 直接表达高度（视觉等同原 max(卡片宽*8/25, 282)），不支持 cqw 的旧浏览器回落 282px */
+  height: 282px;
+  height: max(282px, 32cqw);
   transform: translateX(var(--announcement-offset, 0%));
   transition: transform 420ms cubic-bezier(.22,.67,.32,1);
 }
@@ -854,7 +857,7 @@ body:has(> .shell > .column:not([hidden], .is-construction)) > .studio-join-tran
 
 @media (max-width: 680px) {
   .studio-interior { margin-top: 18px; }
-  .announcement-track { aspect-ratio: 7 / 5; }
+  .announcement-track { height: 282px; height: max(282px, 71.4286cqw); }
   .announcement-slide {
     align-items: end;
     padding: 20px 48px 47px;
