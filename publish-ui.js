@@ -84,9 +84,11 @@
   .work-edit-btn:active{translate:0 1px;box-shadow:0 1px 0 #06050a}
   .work-edit-btn:focus-visible{outline:3px solid var(--acid);outline-offset:2px}
   .work-edit-btn[hidden]{display:none}
-  /* v50：公告标题行右端"发布"快捷入口（成员态才显示），与"修改"按钮同基因 */
-  .announcement-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .ann-pub-btn{position:static;flex:0 0 auto;min-height:44px}
+  /* v50：公告标题行右端"发布"快捷入口（成员态才显示），与"修改"按钮同基因；
+     v51：去掉 min-height，尺寸比例与"修改"完全一致；行统一留 12px 下边距，按钮不碰轮播 */
+  .announcement-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+  .announcement-head h1{margin:0}
+  .ann-pub-btn{position:static;flex:0 0 auto}
   .work-note{color:var(--summer-muted,#496781);font-size:.8rem;margin:2px 0 0}
   dialog.editx{width:min(480px,calc(100% - 24px))}
   .editx-foot{display:flex;gap:10px}
