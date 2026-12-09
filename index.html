@@ -27,7 +27,7 @@
   <script src="studio-stickers.js?v=studio-opening" defer></script>
   <script src="easter-egg.js?v=9" defer></script>
   <script src="pub-date.js?v=3" defer></script>
-  <script src="publish-ui.js?v=48" defer></script>
+  <script src="publish-ui.js?v=50" defer></script>
   <script src="ann-ui.js?v=6" defer></script>
 </head>
 <body>
@@ -507,7 +507,10 @@
           </picture>
         </section>
         <section id="studio-interior" class="studio-interior" aria-labelledby="studio-interior-title" hidden>
-          <h1 id="studio-interior-title" tabindex="-1">工作室公告</h1>
+          <div class="announcement-head">
+            <h1 id="studio-interior-title" tabindex="-1">工作室公告</h1>
+            <button type="button" class="work-edit-btn ann-pub-btn" id="ann-pub-btn" hidden>发布</button>
+          </div>
           <div class="announcement-carousel" role="region" aria-roledescription="轮播" aria-label="公告横幅">
               <!-- 彩蛋1：直接用键盘敲出 mygo 四个字母，有惊喜 -->
             <div class="announcement-track" id="announcement-track"><!--PUB:ANN-START-->

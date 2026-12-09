@@ -84,6 +84,9 @@
   .work-edit-btn:active{translate:0 1px;box-shadow:0 1px 0 #06050a}
   .work-edit-btn:focus-visible{outline:3px solid var(--acid);outline-offset:2px}
   .work-edit-btn[hidden]{display:none}
+  /* v50：公告标题行右端"发布"快捷入口（成员态才显示），与"修改"按钮同基因 */
+  .announcement-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .ann-pub-btn{position:static;flex:0 0 auto;min-height:44px}
   .work-note{color:var(--summer-muted,#496781);font-size:.8rem;margin:2px 0 0}
   dialog.editx{width:min(480px,calc(100% - 24px))}
   .editx-foot{display:flex;gap:10px}
@@ -264,10 +267,20 @@
     }
     if (!studioVisible() && dlg.open) { pubAnims.forEach((a) => a.cancel()); pubAnims = []; dlg.close(); }  // 离开工作室立即收发布台
     syncEditBtns();
+    syncAnnPub();
   };
   new MutationObserver(syncEntry).observe(column, { attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(syncEntry).observe(studioColumn, { attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(syncEntry).observe(joinSec, { attributes: true, attributeFilter: ["hidden"] });
+  // v50：公告标题行水平最右的"发布"快捷入口（仅成员、Pages 镜像隐藏）；
+  //   点击＝打开发布台并切到公告页签（复用页签 click 的分组禁用/滑动/指示块逻辑）
+  const annPub = document.getElementById("ann-pub-btn");
+  const syncAnnPub = () => { if (annPub) annPub.hidden = !(role === "member" && !isPages); };
+  if (annPub) annPub.addEventListener("click", () => {
+    if (role !== "member" || isPages || dlg.open) return;
+    if (KIND !== "ann") dlg.querySelector('.pubx-tabs [data-k="ann"]').click();
+    open();
+  });
   // 身份判定：工作室卡片第二次点击弹出；关闭＝访客继续，填对判定码＝内部人员进入
   // judgex 与 pubx 同款出入场；jEnter 保存"判定成功后要继续的进入动作"（guide.js 传入）
   const jdlg = document.createElement("dialog");
