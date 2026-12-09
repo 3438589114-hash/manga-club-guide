@@ -557,6 +557,7 @@
     ["etitle", "eauthor", "eauthor_url", "esource_url", "enote", "emeta", "emeta2", "evariant", "enote3", "ebody", "estart", "eend"].forEach((n) => { e$('[name="' + n + '"]').value = ""; });
     eFeatured = 0; syncCertBtn();
     certRow.classList.add("pubx-hide"); certWrap.classList.remove("pubx-hide");
+    certBtn.classList.remove("pubx-hide");
     e$('[name="ecert"]').value = ""; certMsg("");
     emsg("");
     edlg.showModal();
@@ -601,6 +602,7 @@
       }
       syncCertBtn();
       certRow.classList.add("pubx-hide");
+      certBtn.classList.toggle("pubx-hide", !!eFeatured);
       e$('[name="ecert"]').value = "";
       certMsg(eFeatured ? "已认证，作品移入优秀作品。" : "已取消认证，作品移出优秀作品。");
       eBusy = false;
@@ -665,6 +667,9 @@
       e$('[name="eend"]').value = j.end || "";
       eFeatured = j.featured ? 1 : 0; syncCertBtn();
       certWrap.classList.toggle("pubx-hide", eKind === "ann");
+      // 已认证的作品不再出现认证入口（用户要求：点过优秀认证后该 UI 消失）；误认证需移出时由站长库内处理
+      certBtn.classList.toggle("pubx-hide", !!j.featured);
+      if (j.featured) certRow.classList.add("pubx-hide");
       edlg.querySelectorAll("[data-ef]").forEach((g) => g.classList.toggle("pubx-hide", g.dataset.ef !== eKind));
       emsg("");
       eSlide(true);
